@@ -1,0 +1,134 @@
+{
+ "_meta": {
+  "project": "The Crosswalk",
+  "file": "emerging-work",
+  "version": "0.1",
+  "generated": "2026-07-14",
+  "purpose": "Recent (2025-2026) publications worth crediting and citing — honoring the field, per Jake. Every entry fetched by the research agent; the two load-bearing anchors re-fetched independently (marked verified:\"double\").",
+  "rule": "A citation not opened is a guess. Unverified leads are quarantined and must be fetched before any number from them ships."
+ },
+ "findings": [
+  {
+   "id": "anthropic-learning-curves",
+   "org": "Anthropic",
+   "title": "Anthropic Economic Index: Learning Curves",
+   "date": "2026-03-24",
+   "url": "https://www.anthropic.com/research/economic-index-march-2026-report",
+   "verified": "double",
+   "says": "Higher-tenure users have ~10% higher conversation success (4-5pp controlled); coding = 35% of Claude.ai conversations, the dominant category.",
+   "offers": "Directing an AI is a LEARNABLE skill with a measurable curve — the Direct door has a learning cost the Three Doors can now cite."
+  },
+  {
+   "id": "anthropic-cadences",
+   "org": "Anthropic",
+   "title": "Anthropic Economic Index: Cadences",
+   "date": "2026-06-26",
+   "url": "https://www.anthropic.com/research/economic-index-june-2026-report",
+   "verified": "agent",
+   "says": "Augmented (iterative) use overtook fully automated delegation: 52% vs 45% of conversations.",
+   "offers": "Iterative directing beats blind delegation — supports the site verification-first practice loop."
+  },
+  {
+   "id": "anthropic-education-2025",
+   "org": "Anthropic",
+   "title": "Education Report: How University Students Use Claude",
+   "date": "2025-04-08",
+   "url": "https://www.anthropic.com/news/anthropic-education-report-how-university-students-use-claude",
+   "verified": "agent",
+   "says": "~575k student conversations: CS students 36.8% of academic use vs 5.4% of degrees; 33.5% involve coding assignments.",
+   "offers": "Coding is the most AI-saturated academic domain — the why-now stat."
+  },
+  {
+   "id": "learnlm",
+   "org": "Google DeepMind",
+   "title": "Towards Responsible Development of Generative AI for Education (LearnLM)",
+   "date": "2025-12-02 (v4)",
+   "url": "https://arxiv.org/abs/2407.12687",
+   "verified": "agent",
+   "says": "Seven pedagogical benchmarks for evaluating AI tutors; evaluators preferred LearnLM-Tutor over prompted Gemini.",
+   "offers": "The how-do-you-verify-an-AI-teacher methodology; credit DeepMind education work."
+  },
+  {
+   "id": "sigcse2025-interactivity",
+   "org": "UC Irvine / Pomona",
+   "title": "Bridging Novice Programmers and LLMs with Interactivity",
+   "date": "2025 SIGCSE TS",
+   "url": "https://sigcse2025.sigcse.org/details/sigcse-ts-2025-Papers/38/Bridging-Novice-Programmers-and-LLMs-with-Interactivity",
+   "verified": "agent",
+   "says": "Interactive LLM scaffolding improved novice accuracy AND left durable prompting skill afterward.",
+   "offers": "Scaffolded interaction teaches transferable directing skill — the trainable-door evidence."
+  },
+  {
+   "id": "vlhcc2025-nonprogrammers",
+   "org": "UC Davis",
+   "title": "Non-programmers Assessing AI-Generated Code (Virk & Liu)",
+   "date": "2025-08-08, IEEE VL/HCC 2025",
+   "url": "https://arxiv.org/abs/2508.06484",
+   "verified": "agent",
+   "says": "Business users failed to catch critical flaws in AI work even when explicitly warned; formatting fixes only marginally helped.",
+   "offers": "Naive double-checking does not work — justifies deterministic verification tooling. Now peer-reviewed (was preprint in route-evidence)."
+  },
+  {
+   "id": "vibe-survey",
+   "org": "multi-institution",
+   "title": "A Survey of Vibe Coding with Large Language Models",
+   "date": "2025-12-21 (rev)",
+   "url": "https://arxiv.org/abs/2510.12399",
+   "verified": "agent",
+   "says": "1000+ papers surveyed; five models of AI-assisted development; blind delegation without process/context management produces productivity losses.",
+   "offers": "A taxonomy for the Direct door: there is more than one way to direct."
+  },
+  {
+   "id": "ppig2025-sarkar",
+   "org": "Microsoft Research",
+   "title": "Vibe coding: programming through conversation with AI (Sarkar & Drosos)",
+   "date": "2025-06-29, PPIG 2025",
+   "url": "https://arxiv.org/abs/2506.23253",
+   "verified": "agent",
+   "says": "Vibe coding redirects expertise toward context management, rapid quality assessment, and when-to-intervene (material disengagement) — it does not eliminate expertise.",
+   "offers": "Academic name for the Crosswalk thesis: not-coding is still a skill, just a different one."
+  },
+  {
+   "id": "esi-framework",
+   "org": "multi-institution",
+   "title": "Navigating Ethical and Societal Impacts of GenAI in Higher Computing Education",
+   "date": "2025-11-19",
+   "url": "https://arxiv.org/abs/2511.15768",
+   "verified": "agent",
+   "says": "ESI-Framework: equity, integrity, bias, provenance for GenAI-in-CS-ed policy.",
+   "offers": "The equity angle for should-a-newcomer-code; venue claim (ITiCSE WG) unconfirmed — cite as arXiv only."
+  },
+  {
+   "id": "dora-2025",
+   "org": "Google Cloud / DORA",
+   "title": "State of AI-assisted Software Development 2025",
+   "date": "2025-09-23",
+   "url": "https://blog.google/innovation-and-ai/technology/developers-tools/dora-report-2025/",
+   "verified": "double",
+   "says": "90% of professionals use AI (+14pp YoY); trust paradox: 24% high trust (4% great deal + 20% a lot) vs 30% low (23% a little + 7% not at all). AI amplifies existing discipline.",
+   "offers": "Even professionals ship on low trust — verification tooling matters at every tier; a recurring annual report to track."
+  }
+ ],
+ "unverified_leads": [
+  {
+   "title": "DeepMind/Eedi LearnLM tutoring RCT",
+   "url": "https://storage.googleapis.com/deepmind-media/LearnLM/learnLM_nov25.pdf",
+   "note": "PDF unreadable to fetch tools; the 165-student / 5.5pp numbers are secondhand — MUST be read before citing."
+  },
+  {
+   "title": "How Scientists Use LLMs to Program (CHI 2025)",
+   "url": "https://arxiv.org/html/2502.17348v1",
+   "note": "Not fetched; relevant to hire-vs-direct for technical non-CS users."
+  },
+  {
+   "title": "The Widening Gap (novice benefits/harms)",
+   "url": "https://arxiv.org/abs/2405.17739",
+   "note": "2024, foundational; not fetched."
+  },
+  {
+   "title": "SIGCSE TS 2026 items",
+   "url": "https://sigcse2026.sigcse.org",
+   "note": "Feb 2026; search-surfaced only."
+  }
+ ]
+}

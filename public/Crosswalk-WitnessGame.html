@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Witness Game — The Crosswalk</title>
+<style>
+  /* Crosswalk sandbox 03, level-pack build (2026-07-14). Hardened forest/bronze tokens.
+     Two audiences by design: humans feel it; agents run it via window.WITNESS (fixture API). */
+  :root{
+    --bg:#16301f; --panel:#2c4a38; --panel2:#24402f; --line:#739e82;
+    --txt:#fafcf7; --dim:#d3decf; --gold:#e3c258;
+    --mint:#8fe0a5; --coral:#ff9d80; --neutral:#a8bcae;
+    --mono:ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  html{background:var(--bg);}
+  body{
+    background:var(--bg); color:var(--txt); margin:0; padding:18px 14px 60px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15.5px; font-weight:450; line-height:1.65;
+  }
+  .wrap{max-width:660px; margin:0 auto;}
+  .eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:600;}
+  h1{font-size:28px; color:var(--gold); margin:6px 0 6px; font-weight:700;}
+  .intro{color:var(--dim); margin:0 0 12px; max-width:58ch;}
+  .intro b{color:var(--txt);}
+
+  .levelrow{display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px;}
+  .levelrow button{
+    font-family:var(--mono); font-size:12.5px; color:var(--txt); background:var(--panel);
+    border:1.5px solid var(--line); border-radius:6px; min-height:40px; padding:6px 12px; cursor:pointer;
+  }
+  .levelrow button[aria-pressed="true"]{background:var(--gold); color:var(--bg); border-color:var(--gold); font-weight:700;}
+  .levelrow button:disabled{opacity:.45; cursor:not-allowed;}
+  .levelrow button:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+  .levelrow .solved{color:var(--mint);}
+
+  .claim{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:0 0 10px;
+  }
+  .claim .who{font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim);}
+  .claim .msg{color:var(--txt); font-size:15px;}
+  .claim .badge{font-family:var(--mono); font-size:11px; color:var(--bg); background:var(--mint); border-radius:3px; padding:2px 8px; font-weight:700;}
+  .promise{
+    background:var(--panel); border:1.5px solid var(--gold); border-radius:8px; padding:12px 16px; margin:0 0 4px;
+  }
+  .promise .plabel{font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); font-weight:600; margin-bottom:4px;}
+  .promise .ptext{font-size:15.5px; color:var(--txt);}
+  .promise .pnote{font-size:12.5px; color:var(--dim); margin-top:6px;}
+
+  .say{
+    margin-top:14px; background:var(--panel); border-left:3px solid var(--gold); border-radius:0 8px 8px 0;
+    padding:12px 14px; font-size:15px; min-height:4em;
+  }
+  .say.found{border-left-color:var(--coral);}
+  .say b{color:var(--gold);}
+  .say.found b{color:var(--coral);}
+  .next{display:block; margin-top:8px; color:var(--mint); font-weight:600;}
+  .say.found .next{color:var(--coral);}
+
+  .panelbox{background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:14px 14px 16px; margin-top:12px;}
+  .ctl-label{font-size:14px; color:var(--dim); margin:12px 0 6px;}
+  .ctl-label:first-child{margin-top:0;}
+  .ctl-label b{color:var(--txt);}
+  .btnrow{display:flex; gap:8px; flex-wrap:wrap;}
+  button{
+    font-family:var(--mono); font-size:15px; color:var(--txt); background:var(--panel);
+    border:1.5px solid var(--line); border-radius:6px; min-width:44px; min-height:44px;
+    padding:8px 12px; cursor:pointer;
+  }
+  button:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+  button:disabled{opacity:.45; cursor:not-allowed;}
+  .freerow{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;}
+  input[type=number]{
+    flex:1; min-width:140px; font-family:var(--mono); font-size:16px; color:var(--txt);
+    background:var(--bg); border:1.5px solid var(--line); border-radius:6px; padding:10px 12px;
+  }
+  input[type=number]:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+  #probe{
+    background:var(--gold); color:var(--bg); font-weight:700; font-size:16px;
+    padding:10px 22px; letter-spacing:.06em;
+  }
+
+  .ledgerbox{overflow-x:auto; margin-top:14px; border:1px solid var(--line); border-radius:8px;}
+  table{border-collapse:collapse; width:100%; font-family:var(--mono); font-size:13px;}
+  th,td{padding:7px 10px; text-align:left; border-bottom:1px solid var(--line); white-space:nowrap;}
+  thead th{color:var(--gold); font-size:11px; letter-spacing:.08em; text-transform:uppercase; border-bottom:1px solid var(--gold);}
+  tbody tr:last-child td{border-bottom:none;}
+  td.ok{color:var(--mint);}
+  td.broken{color:var(--coral); font-weight:700;}
+  tr.brokenrow td{background:rgba(255,157,128,0.08);}
+  .empty{color:var(--dim); padding:10px 12px; font-family:var(--mono); font-size:12.5px; caption-side:top; text-align:left;}
+
+  .confession{
+    display:none; margin-top:20px; background:var(--panel2); border:1.5px solid var(--coral);
+    border-radius:8px; padding:14px 18px;
+  }
+  .confession.show{display:block;}
+  .confession h2{margin:0 0 8px; font-size:15px; color:var(--coral);}
+  .confession .diff{font-family:var(--mono); font-size:14px; line-height:1.9;}
+  .confession .diff .spec{color:var(--mint);}
+  .confession .diff .code{color:var(--coral);}
+  .confession p{margin:8px 0 0; color:var(--dim); font-size:14px;}
+  .confession b{color:var(--txt);}
+  .payoff{
+    display:none; margin-top:14px; background:var(--panel); border:1.5px solid var(--gold);
+    border-radius:8px; padding:16px 18px;
+  }
+  .payoff.show{display:block;}
+  .payoff h2{margin:0 0 6px; font-size:16px; color:var(--gold);}
+  .payoff p{margin:0 0 10px; color:var(--dim); font-size:14.5px;}
+  .payoff p:last-child{margin:0;}
+  .payoff b{color:var(--txt);}
+  .payoff ol{margin:6px 0 10px; padding-left:22px; color:var(--dim); font-size:14.5px;}
+  .payoff li{margin:4px 0;}
+  .payoff a{color:var(--mint);}
+  .word{font-family:var(--mono); color:var(--mint); font-weight:700;}
+
+  footer{margin-top:30px; border-top:1px solid var(--line); padding-top:12px; color:var(--dim); font-size:11.5px; font-family:var(--mono);}
+  footer .honest{display:block; margin-top:8px; font-size:12px; max-width:60ch;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">The Crosswalk · sandbox 03 · three levels, ~2 minutes each</div>
+  <h1>The Witness Game</h1>
+  <p class="intro">An AI builds tools and says, confidently, that they work. You cannot read code — and in this game you are not allowed to. All you can do is <b>send inputs and watch what comes back</b>. That is enough: with the promise in writing and a list of what actually happened, you can hold any code fully accountable. Three tools below, three hidden bugs, three different places bugs love to live. Catch them all and you will know where to aim first, forever.</p>
+
+  <div class="levelrow" id="levels" role="group" aria-label="Choose a level">
+    <button data-level="0" aria-pressed="true">Level 1 · The Discount</button>
+    <button data-level="1" aria-pressed="false" disabled>Level 2 · The Empty Cart</button>
+    <button data-level="2" aria-pressed="false" disabled>Level 3 · The Gift Card</button>
+  </div>
+
+  <div class="claim">
+    <span class="who">The AI:</span>
+    <span class="msg" id="claimmsg">"Done. Your discount tool works."</span>
+    <span class="badge">✓ IT WORKS</span>
+  </div>
+
+  <div class="promise">
+    <div class="plabel">The promise, in writing (the spec)</div>
+    <div class="ptext" id="ptext"></div>
+    <div class="pnote">This written promise is what makes checking possible at all. Without it, "it works" means nothing — works at <em>what</em>?</div>
+  </div>
+
+  <div class="say" id="say" role="status" aria-live="polite"></div>
+
+  <div class="panelbox">
+    <div class="ctl-label"><b>Send an order</b> — quick amounts:</div>
+    <div class="btnrow" id="quicks"></div>
+    <div class="ctl-label" id="freelabel">or type any amount:</div>
+    <div class="freerow">
+      <label for="amt" style="position:absolute;left:-9999px;">Amount in dollars</label>
+      <input type="number" id="amt" inputmode="decimal" step="0.01" placeholder="e.g. 47.50">
+      <button id="probe">PROBE</button>
+    </div>
+  </div>
+
+  <div class="ledgerbox">
+    <table>
+      <caption class="empty" id="emptycap">Every probe gets written down here. The "promise says" column is computed from the spec above — that is what a written promise is for: it makes checking mechanical.</caption>
+      <thead>
+        <tr><th scope="col">#</th><th scope="col">you sent</th><th scope="col">promise says</th><th scope="col">tool said</th><th scope="col">verdict</th></tr>
+      </thead>
+      <tbody id="ledger"></tbody>
+    </table>
+  </div>
+
+  <div class="confession" id="confession">
+    <h2>The box, opened (only now that you caught it)</h2>
+    <div id="confbody"></div>
+  </div>
+
+  <div class="payoff" id="payoff">
+    <h2>The edges tour, complete</h2>
+    <p>Three tools, three catches, one method. You found bugs at <b>the threshold</b> (where a rule changes), at <b>the empty case</b> (where nothing lives), and at <b>the ceiling</b> (where the limit ends). That is not luck — that is where bugs cluster, because those are the cases the writer was not picturing when they wrote the rule. Mathematicians call each catch a <span class="word">witness</span>: one concrete case that settles the argument. A thousand matches never prove a tool right; one broken row proves it wrong.</p>
+    <p><b>The practice loop, for every AI-built thing from now on</b> — and the field's own data backs each step:</p>
+    <ol>
+      <li><b>Get the promise in writing.</b> "It works" is a claim, not a fact — works at what?</li>
+      <li><b>Probe the edges first:</b> the threshold, zero and empty, the biggest and smallest allowed.</li>
+      <li><b>Write every probe down.</b> Even professionals misjudge without a record — experts in one study believed AI made them 20% faster while it made them 19% slower.</li>
+      <li><b>Stay in the loop.</b> Iterating with the AI now beats blind delegation in real-world usage (52% vs 45%), and the research finds hands-off delegation quietly loses.</li>
+    </ol>
+    <p><b>Trust the list, not the confidence.</b> Every study behind those claims is named and linked in <a href="Crosswalk-ReadingRoom.html">the Reading Room</a> — the people this site stands on.</p>
+  </div>
+
+  <footer>
+    The Crosswalk · sandbox 03 · runs on your device · no account, no tracking
+    <span class="honest">One honest note: every bug here was seeded on purpose and sits in the same place every load, so the game is fair and repeatable. Real bugs do not announce themselves — which is exactly why the ledger habit applies to every tool, not just the suspicious ones.</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  function money(n){ return "$" + n.toFixed(2); }
+
+  // Three levels, three edge classes. Every promised/tool pair is pure and seeded — no randomness anywhere.
+  var LEVELS = [
+    { name:"The Discount", claim:"\"Done. Your discount tool works.\"",
+      promise:"Orders of <b>$50 or more</b> get <b>10% off</b>. Orders <b>under $50</b> pay full price.",
+      min:1, max:200, quicks:[20,35,80,120], edge:"the threshold",
+      promised:function(a){ return a >= 50 ? a * 0.9 : a; },
+      tool:function(a){ return a > 50 ? a * 0.9 : a; },
+      fmt:function(v){ return money(v); },
+      opening:"Your job: find out if the tool keeps that promise — before the shop uses it. The AI is not lying, exactly. It believes itself. Belief is not evidence.",
+      hints:{ changes:"The promise <b>changes its behavior at $50</b> — under it, full price; at or over it, 10% off. Wherever a rule changes, that is where a bug can hide.",
+              near:"Both sides of the border hold. But the border <b>itself</b> is still unprobed. If one word in the hidden rule is off, this is where it breaks.",
+              target:"Send exactly $50.", nearLo:48, nearHi:52, bug:50 },
+      catchline:function(a,p,g){ return "<b>BROKEN — and you caught it.</b> You sent " + money(a) + ". The promise says $50 counts as \"fifty or more,\" so 10% off makes it <b>" + money(p) + "</b>. The tool charged <b>" + money(g) + "</b> — full price."; },
+      confession:"<div class=\"diff\"><div class=\"spec\">The spec said: &nbsp;\"fifty dollars <b>or more</b>\"</div><div class=\"code\">The hidden code said: &nbsp;\"<b>more than</b> fifty dollars\"</div></div><p><b>One word off. One dollar wrong.</b> This is what real bugs look like — a rule that is almost the promise, wrong exactly at the border. It would have quietly overcharged every $50 customer forever.</p>" },
+
+    { name:"The Empty Cart", claim:"\"Done. Your shipping calculator works.\"",
+      promise:"Orders of <b>$30 or more</b> ship free. Under $30, shipping adds <b>$5</b>. An <b>empty cart ($0)</b> owes nothing.",
+      min:0, max:200, quicks:[10,29,31,60], edge:"the empty case",
+      promised:function(a){ return a === 0 ? 0 : (a >= 30 ? a : a + 5); },
+      tool:function(a){ return a >= 30 ? a : a + 5; },
+      fmt:function(v){ return money(v); },
+      opening:"New tool, same job. Fair warning from the last level: you know where thresholds hide bugs. But thresholds are not the only edge in this promise. Read it slowly.",
+      hints:{ changes:"The rule changes at <b>$30</b> — a border worth probing. But read the promise again: it names <b>one more special case</b>, quieter than the border.",
+              near:"The $30 border holds — both sides behave. So the bug is not where the rule changes. It is where <b>nothing lives</b>. What does the promise say about a cart with nothing in it?",
+              target:"Send exactly $0 — the empty cart.", nearLo:28, nearHi:32, bug:0 },
+      catchline:function(a,p,g){ return "<b>BROKEN — and you caught it.</b> An empty cart. The promise says $0 owes <b>" + money(p) + "</b>. The tool charged <b>" + money(g) + "</b> — a shipping fee on nothing at all."; },
+      confession:"<div class=\"diff\"><div class=\"spec\">The spec said: &nbsp;\"an empty cart ($0) <b>owes nothing</b>\"</div><div class=\"code\">The hidden code said: &nbsp;\"under $30 <b>adds $5</b>\" — and $0 is under $30</div></div><p><b>The forgotten case was not wrong math. It was a case nobody wrote.</b> Zero, empty, blank, missing — the quietest inputs break the most tools, because the writer was picturing a full cart when they wrote the rule.</p>" },
+
+    { name:"The Gift Card", claim:"\"Done. Your gift card loader works.\"",
+      promise:"Load any amount from <b>$10 to $500</b> onto a gift card — accepted exactly as sent. Amounts <b>over $500</b> are rejected.",
+      min:1, max:600, quicks:[50,250,499,550], edge:"the ceiling",
+      promised:function(a){ return (a >= 10 && a <= 500) ? a : -1; },
+      tool:function(a){ return (a >= 10 && a < 500) ? a : -1; },
+      fmt:function(v){ return v < 0 ? "rejected" : money(v); },
+      opening:"Last tool. You know about thresholds. You know about the empty case. This promise has a floor and a ceiling — and you already know limits are edges.",
+      hints:{ changes:"The promise has <b>two borders</b>: the $10 floor and the $500 ceiling. The middle proves nothing. Head for the limits.",
+              near:"Just under the ceiling loads; just over is rejected — both as promised. The ceiling <b>itself</b> is left. Is $500 \"up to $500,\" or is it \"over $500\"? The promise says one thing. Does the code?",
+              target:"Send exactly $500 — the ceiling itself.", nearLo:498, nearHi:502, bug:500 },
+      catchline:function(a,p,g){ return "<b>BROKEN — and you caught it.</b> You sent " + money(a) + ". The promise says $500 is inside the range — it should load <b>" + money(p) + "</b>. The tool said <b>rejected</b>."; },
+      confession:"<div class=\"diff\"><div class=\"spec\">The spec said: &nbsp;\"from $10 <b>to $500</b>\" — the ceiling included</div><div class=\"code\">The hidden code said: &nbsp;\"<b>less than</b> $500\" — the ceiling excluded</div></div><p><b>The biggest allowed number is an edge too.</b> Every range has two ends, and code gets the top end wrong as often as the bottom. You have now caught the same one-word bug wearing three different costumes: at a threshold, at zero, at a ceiling. That is the whole family.</p>" }
+  ];
+
+  var S = { level: 0, probes: 0, found: [false, false, false], probedNearBorder: false, probedAmts: {} };
+
+  var el = function(id){ return document.getElementById(id); };
+  var sayEl = el("say"), ledgerEl = el("ledger");
+
+  function L(){ return LEVELS[S.level]; }
+
+  function say(text, nextStep, found){
+    sayEl.innerHTML = text + (nextStep ? "<span class=\"next\">→ " + nextStep + "</span>" : "");
+    sayEl.className = "say" + (found ? " found" : "");
+  }
+
+  function loadLevel(n){
+    S.level = n; S.probes = 0; S.probedNearBorder = false; S.probedAmts = {};
+    var lv = L();
+    el("claimmsg").textContent = lv.claim;
+    el("ptext").innerHTML = lv.promise;
+    el("freelabel").innerHTML = "or type any amount from $" + lv.min + " to $" + lv.max + ":";
+    var amtEl = el("amt"); amtEl.min = lv.min; amtEl.max = lv.max; amtEl.value = "";
+    var q = el("quicks"); q.innerHTML = "";
+    lv.quicks.forEach(function(a){
+      var b = document.createElement("button");
+      b.textContent = "$" + a; b.setAttribute("data-amt", a);
+      q.appendChild(b);
+    });
+    ledgerEl.innerHTML = ""; el("emptycap").style.display = "";
+    el("confession").className = "confession";
+    say(lv.opening, "Send it any amount.", false);
+    var bs = document.querySelectorAll("#levels button");
+    for (var i = 0; i < bs.length; i++){
+      bs[i].setAttribute("aria-pressed", +bs[i].getAttribute("data-level") === n ? "true" : "false");
+      bs[i].disabled = !(+bs[i].getAttribute("data-level") === 0 || S.found[+bs[i].getAttribute("data-level") - 1] || S.found[+bs[i].getAttribute("data-level")]);
+    }
+  }
+
+  function refreshLevelButtons(){
+    var bs = document.querySelectorAll("#levels button");
+    for (var i = 0; i < bs.length; i++){
+      var n = +bs[i].getAttribute("data-level");
+      bs[i].disabled = !(n === 0 || S.found[n - 1] || S.found[n]);
+      var base = "Level " + (n + 1) + " · " + LEVELS[n].name;
+      bs[i].innerHTML = S.found[n] ? base + " <span class=\"solved\">✓</span>" : base;
+    }
+  }
+
+  function coach(amt, match){
+    var lv = L();
+    var distinct = Object.keys(S.probedAmts).length;
+    if (!match) return;
+    if (S.probes === 1){
+      say("You sent " + lv.fmt(amt) + ". The promise says " + lv.fmt(lv.promised(amt)) + ", and the tool matched it. One agreement proves very little — a tool can be right about a thousand cases and wrong about the one that matters.",
+          "Send a different amount.");
+    } else if (S.probedNearBorder && !S.probedAmts[String(lv.hints.bug)]){
+      say(lv.hints.near, lv.hints.target);
+    } else if (distinct >= 2){
+      say("Still matching. The tester's secret: agreement in the middle proves almost nothing, because the middle is easy. " + lv.hints.changes,
+          "Probe near the special places — and the exact spots themselves.");
+    } else {
+      say("Matched again. Your ledger is doing its quiet work either way.", "Keep probing. Think about where the promise treats amounts differently.");
+    }
+  }
+
+  function doProbe(amt){
+    var lv = L();
+    amt = Math.round(amt * 100) / 100;
+    if (!(amt >= lv.min && amt <= lv.max)){
+      say("This tool only takes amounts from $" + lv.min + " to $" + lv.max + ".", "Pick an amount in that range.");
+      return null;
+    }
+    var p = lv.promised(amt), g = lv.tool(amt);
+    var match = (p < 0 || g < 0) ? (p === g) : Math.abs(p - g) < 0.005;
+    S.probes++;
+    S.probedAmts[String(amt)] = true;
+    if (amt >= lv.hints.nearLo && amt <= lv.hints.nearHi && amt !== lv.hints.bug) S.probedNearBorder = true;
+
+    var row = document.createElement("tr");
+    if (!match) row.className = "brokenrow";
+    row.innerHTML = "<td>" + S.probes + "</td><td>" + lv.fmt(amt) + "</td><td>" + lv.fmt(p) + "</td><td><b>" + lv.fmt(g) + "</b></td>" +
+      "<td class=\"" + (match ? "ok" : "broken") + "\">" + (match ? "✓ match" : "✗ BROKEN") + "</td>";
+    ledgerEl.insertBefore(row, ledgerEl.firstChild);
+    el("emptycap").style.display = "none";
+
+    if (!match && !S.found[S.level]){
+      S.found[S.level] = true;
+      var solvedCount = S.found.filter(Boolean).length;
+      var nextStep = solvedCount === 3 ? "Read what was inside the box below — then the full method, under that."
+        : "Read the confession below, then take on Level " + (solvedCount + 1) + " above — a different tool, a different hiding place.";
+      say(lv.catchline(amt, p, g) + " The AI's \"it works\" just met one row of evidence, and lost. Nobody can argue with that row.", nextStep, true);
+      el("confbody").innerHTML = lv.confession;
+      el("confession").className = "confession show";
+      refreshLevelButtons();
+      if (S.found[0] && S.found[1] && S.found[2]) el("payoff").className = "payoff show";
+    } else if (match){
+      coach(amt, true);
+    }
+    return { level: S.level, amount: amt, promised: p, tool: g, match: match };
+  }
+
+  el("quicks").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    doProbe(parseFloat(b.getAttribute("data-amt")));
+  });
+  el("probe").addEventListener("click", function(){
+    var v = parseFloat(el("amt").value);
+    if (isNaN(v)) { say("Type an amount first.", "Then press PROBE."); return; }
+    doProbe(v);
+  });
+  el("amt").addEventListener("keydown", function(e){
+    if (e.key === "Enter") el("probe").click();
+  });
+  el("levels").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b || b.disabled) return;
+    loadLevel(+b.getAttribute("data-level"));
+    refreshLevelButtons();
+  });
+
+  // Fixture API — sandboxes on this site are calibration fixtures as well as lessons.
+  // Automated harnesses (tests, agents) drive the page through the same logic humans use:
+  //   WITNESS.level(n)    -> load level n (0-2); agents may jump locks, humans earn them
+  //   WITNESS.probe(50)   -> {level, amount, promised, tool, match} (synchronous; writes the ledger row)
+  //   WITNESS.state()     -> {level, probes, found:[bool,bool,bool]}
+  // Determinism guarantee: no randomness anywhere; every seeded bug sits in the same place on every load.
+  window.WITNESS = {
+    level: function(n){ if (n >= 0 && n < LEVELS.length){ loadLevel(n); refreshLevelButtons(); } return this.state(); },
+    probe: function(amt){ return doProbe(amt); },
+    state: function(){ return { level: S.level, probes: S.probes, found: S.found.slice() }; }
+  };
+
+  loadLevel(0);
+})();
+</script>
+</body>
+</html>

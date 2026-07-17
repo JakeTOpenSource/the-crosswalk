@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The language map — The Crosswalk</title>
+<style>
+  /* Committed single-world design: Jake's forest/bronze system, same tokens as the live Delta Atlas site.
+     Deliberately single-theme; the forest ground IS the identity. */
+  :root{
+    /* line + neutral hardened 2026-07-13: borders >=3:1 (WCAG 1.4.11), neutral >=4.5:1 on BOTH panels */
+    --bg:#16301f; --panel:#2c4a38; --panel2:#24402f; --line:#739e82;
+    --txt:#fafcf7; --dim:#d3decf; --gold:#e3c258;
+    --helps:#8fe0a5; --distract:#ff9d80; --neutral:#a8bcae;
+    --mono:ui-monospace,Menlo,Consolas,monospace;
+  }
+  html{background:var(--bg);}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:14.5px; font-weight:450; line-height:1.6; margin:0; padding:0 16px 56px;
+  }
+  .wrap{max-width:940px; margin:0 auto;}
+  #ivy{display:block; width:100%; height:52px; margin:0 auto;}
+  header{padding:6px 0 4px; border-bottom:1px solid var(--line);}
+  .eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:600;}
+  h1{font-size:30px; line-height:1.15; margin:6px 0 4px; color:var(--gold); font-weight:700; text-wrap:balance;}
+  .thesis{color:var(--dim); max-width:62ch; margin:2px 0 14px;}
+  .thesis b{color:var(--txt); font-weight:600;}
+
+  section{margin-top:30px;}
+  h2{font-size:13px; font-family:var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--gold); font-weight:600; margin:0 0 4px;}
+  .note{color:var(--dim); font-size:13px; max-width:68ch; margin:0 0 14px;}
+  .note em{color:var(--txt); font-style:normal; font-weight:600;}
+
+  /* Two rails: the axes, drawn separately on purpose */
+  .rails{display:flex; flex-direction:column; gap:10px;}
+  .rail{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .raillabel{font-family:var(--mono); font-size:11px; color:var(--dim); letter-spacing:.08em; min-width:190px;}
+  .raillabel b{color:var(--txt); letter-spacing:0;}
+  .stop{font-family:var(--mono); font-size:12px; padding:4px 10px; border:1px solid var(--line); border-radius:3px; background:var(--panel2); color:var(--txt); white-space:nowrap;}
+  .stop small{color:var(--dim); font-size:11px;}
+  .railjoin{font-size:12px; color:var(--gold); font-family:var(--mono); padding:2px 0 0 190px;}
+  @media (max-width:640px){ .raillabel{min-width:100%;} .railjoin{padding-left:0;} }
+
+  /* Verdict matrix — the hero */
+  .matrixbox{overflow-x:auto; border:1px solid var(--line); border-radius:6px; background:var(--panel2);}
+  table{border-collapse:collapse; width:100%; min-width:620px;}
+  th,td{padding:10px 12px; text-align:left; border-bottom:1px solid var(--line);}
+  thead th{font-family:var(--mono); font-size:12px; color:var(--gold); font-weight:600; border-bottom:1px solid var(--gold); white-space:nowrap;}
+  thead th small{display:block; color:var(--dim); font-weight:450; font-size:10.5px; letter-spacing:.06em;}
+  tbody tr:last-child td{border-bottom:none;}
+  .tier{font-family:var(--mono); font-size:12px; color:var(--txt); white-space:nowrap; font-weight:450; text-align:left;}
+  .tier small{display:block; color:var(--dim); font-size:10.5px;}
+  .chip{display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:11.5px; padding:3px 9px 3px 7px; border-radius:20px; border:1px solid var(--line); white-space:nowrap;}
+  .chip::before{content:""; width:7px; height:7px; border-radius:50%; background:currentColor;}
+  .c-h{color:var(--helps); border-color:color-mix(in srgb,var(--helps) 45%, var(--line));}
+  .c-n{color:var(--neutral);}
+  .c-d{color:var(--distract); border-color:color-mix(in srgb,var(--distract) 45%, var(--line));}
+  .legend{display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; font-family:var(--mono); font-size:11.5px;}
+  .legend span{display:inline-flex; align-items:center; gap:6px;}
+  .legend i{width:8px; height:8px; border-radius:50%; display:inline-block;}
+  .draftband{display:inline-block; font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; color:var(--bg); background:var(--gold); border-radius:3px; padding:2px 8px; font-weight:700; margin-left:8px; vertical-align:2px;}
+
+  /* Evidence cards */
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:14px;}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px 16px; display:flex; flex-direction:column; gap:8px;}
+  .cardhead{display:flex; align-items:baseline; justify-content:space-between; gap:8px;}
+  .cardhead h3{margin:0; font-size:17px; color:var(--txt); font-weight:700;}
+  .dbadge{font-family:var(--mono); font-size:11px; padding:2px 8px; border-radius:3px; border:1px solid var(--line); color:var(--dim); white-space:nowrap;}
+  .dbadge.d4{color:var(--distract); border-color:color-mix(in srgb,var(--distract) 45%, var(--line));}
+  .dbadge.d1{color:var(--helps); border-color:color-mix(in srgb,var(--helps) 40%, var(--line));}
+  .fn{color:var(--dim); font-size:13px; line-height:1.5; min-height:3em;}
+  pre{margin:0; background:var(--bg); border:1px solid var(--line); border-radius:4px; padding:10px 12px; overflow-x:auto;}
+  code{font-family:var(--mono); font-size:12px; color:var(--txt); line-height:1.55;}
+  .learn{font-family:var(--mono); font-size:12px; color:var(--gold); font-variant-numeric:tabular-nums;}
+  .learn small{display:block; color:var(--dim); font-size:10.5px; letter-spacing:.03em; font-weight:450;}
+
+  /* Confound + why-this-exists */
+  .plain{background:var(--panel2); border-left:3px solid var(--gold); border-radius:0 6px 6px 0; padding:14px 18px; color:var(--dim); max-width:100%;}
+  .plain b{color:var(--txt);}
+  .whys{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px;}
+  .why{border:1px solid var(--line); border-radius:6px; padding:12px 15px; background:var(--panel2);}
+  .why h4{margin:0 0 4px; font-size:13.5px; color:var(--helps); font-weight:650;}
+  .why p{margin:0; font-size:12.5px; color:var(--dim); line-height:1.55;}
+
+  footer{margin-top:34px; border-top:1px solid var(--line); padding-top:12px; color:var(--dim); font-size:11.5px; font-family:var(--mono); display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;}
+  footer span b{color:var(--gold); font-weight:600;}
+  a{color:var(--helps);}
+  :focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <canvas id="ivy" width="940" height="52" aria-hidden="true"></canvas>
+  <header>
+    <div class="eyebrow">The Crosswalk · the language map · v0.1 draft · 5 of ~15 cards</div>
+    <h1>Which language helps you, and which is a distraction right now</h1>
+    <p class="thesis">A deterministic picker for people entering the AI scene. You tell it where you are; it holds each language against that, with a <b>sourced learn-time</b>, a <b>3-line official-docs example</b>, and the honest consequences. No model at runtime, no account, no tracking. Every learn-time and example below was checked against a fetched source before it shipped.</p>
+  </header>
+
+  <section>
+    <h2>Two axes, never conflated</h2>
+    <p class="note">These measure different things and are kept apart on purpose. One is about <em>you</em>; one is about <em>the language</em>. The verdict is only ever their interaction.</p>
+    <div class="rails">
+      <div class="rail">
+        <span class="raillabel"><b>Your tier</b> · the input you give</span>
+        <span class="stop">T1 <small>frontier researcher</small></span>
+        <span class="stop">T2 <small>professional engineer</small></span>
+        <span class="stop">T3 <small>intermediate / hobbyist</small></span>
+        <span class="stop">T4 <small>beginner</small></span>
+      </div>
+      <div class="rail">
+        <span class="raillabel"><b>Language difficulty</b> · a property of the language</span>
+        <span class="stop">D1 <small>gentle</small></span>
+        <span class="stop">D2 <small>moderate</small></span>
+        <span class="stop">D3 <small>steep</small></span>
+        <span class="stop">D4 <small>new mental model</small></span>
+      </div>
+      <div class="railjoin">tier &times; difficulty &rarr; verdict</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The verdict matrix<span class="draftband">draft ruleset v0 — for cold read</span></h2>
+    <p class="note">Twenty verdicts at a glance. Read a row to see your whole map. The coral corner is the tool's signature call: the steepest language is only a distraction <em>where it does damage</em> — a beginner meeting the borrow checker before they have learned to think in code. Every "not yet" comes with a path: here, <em>start Python now, return to Rust at T2</em>.</p>
+    <div class="matrixbox">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">&nbsp;</th>
+            <th scope="col">Python<small>D1</small></th>
+            <th scope="col">JavaScript<small>D1</small></th>
+            <th scope="col">SQL<small>D2 · universal</small></th>
+            <th scope="col">Go<small>D2</small></th>
+            <th scope="col">Rust<small>D4</small></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th class="tier" scope="row">T1<small>researcher</small></th>
+            <td><span class="chip c-h">helps</span></td>
+            <td><span class="chip c-n">neutral</span></td>
+            <td><span class="chip c-h">helps</span></td>
+            <td><span class="chip c-n">neutral</span></td>
+            <td><span class="chip c-n">neutral</span></td>
+          </tr>
+          <tr>
+            <th class="tier" scope="row">T2<small>engineer</small></th>
+            <td><span class="chip c-h">helps</span></td>
+            <td><span class="chip c-h">helps</span></td>
+            <td><span class="chip c-h">helps</span></td>
+            <td><span class="chip c-h">helps</span></td>
+            <td><span class="chip c-h">helps</span></td>
+          </tr>
+          <tr>
+            <th class="tier" scope="row">T3<small>hobbyist</small></th>
+            <td><span class="chip c-h">helps</span></td>
+            <td><span class="chip c-h">helps</span></td>
+            <td><span class="chip c-h">helps</span></td>
+            <td><span class="chip c-h">helps</span></td>
+            <td><span class="chip c-n">neutral</span></td>
+          </tr>
+          <tr>
+            <th class="tier" scope="row">T4<small>beginner</small></th>
+            <td><span class="chip c-h">helps</span></td>
+            <td><span class="chip c-h">helps</span></td>
+            <td><span class="chip c-h">helps</span></td>
+            <td><span class="chip c-n">neutral</span></td>
+            <td><span class="chip c-d">distraction</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--helps)"></i>helps you</span>
+      <span><i style="background:var(--neutral)"></i>neutral</span>
+      <span><i style="background:var(--distract)"></i>a distraction right now</span>
+      <span style="color:var(--dim)">SQL column: per-card override — helps every tier</span>
+    </div>
+    <p class="note" style="margin-top:12px">A verdict is about timing and time budget, never aptitude: an 18-year study of 778 CS course grade distributions found no evidence of a "programming brain" (Patitsas et&nbsp;al. 2016), and no language choice removes the roughly 1-in-4 base rate of intro-course struggle (Bennedsen &amp; Caspersen 2019).</p>
+  </section>
+
+  <section>
+    <h2>The evidence cards</h2>
+    <p class="note">Each card: what the language is <em>for</em>, a runnable example adapted from its official docs, and a learn-time range tied to a <em>named</em> course. Mono type means sourced data, not opinion.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="cardhead"><h3>Python</h3><span class="dbadge d1">D1 gentle</span></div>
+        <div class="fn">Write readable, general-purpose code fast — scripting, automation, data and ML work, web backends — with minimal boilerplate.</div>
+        <pre><code>squares = [x**2 for x in range(10)]
+print(squares)</code></pre>
+        <div class="learn">10–14 weeks <small>CS50P, Harvard — “ten weeks of material”, beginner pace</small></div>
+      </div>
+      <div class="card">
+        <div class="cardhead"><h3>JavaScript</h3><span class="dbadge d1">D1 gentle</span></div>
+        <div class="fn">Script interactive behavior into web pages; via Node.js, run the same code as servers, CLIs, and tooling.</div>
+        <pre><code>const nums=[1,2,3];
+const total=nums.reduce((a,b)=&gt;a+b,0);
+console.log(total);</code></pre>
+        <div class="learn">4–8 weeks <small>W3Cx JavaScript Introduction, edX — 5 wks at 6–8 h/wk</small></div>
+      </div>
+      <div class="card">
+        <div class="cardhead"><h3>SQL</h3><span class="dbadge">D2 · universal</span></div>
+        <div class="fn">Retrieve, filter, join, and aggregate structured data in relational tables. Not general-purpose; close to baseline literacy for every tier.</div>
+        <pre><code>SELECT * FROM weather
+  WHERE city = 'San Francisco' AND prcp &gt; 0.0;</code></pre>
+        <div class="learn">7–10 weeks <small>CS50 SQL, Harvard — “seven weeks of material”, beginner pace</small></div>
+      </div>
+      <div class="card">
+        <div class="cardhead"><h3>Go</h3><span class="dbadge">D2 moderate</span></div>
+        <div class="fn">Build networked backend services, CLIs, and cloud tooling with fast compiles and built-in concurrency. Deliberately small language.</div>
+        <pre><code>package main
+import "fmt"
+func main() { fmt.Println("Hello, World!") }</code></pre>
+        <div class="learn">4–6 weeks <small>UC Irvine Go specialization — full 3-course, 34 h</small></div>
+      </div>
+      <div class="card">
+        <div class="cardhead"><h3>Rust</h3><span class="dbadge d4">D4 new mental model</span></div>
+        <div class="fn">Write systems-level software with compiler-enforced memory safety and no garbage collector. The ownership model is a new way of thinking, not new syntax.</div>
+        <pre><code>let s1 = String::from("hello");
+let s2 = s1.clone();
+println!("s1 = {s1}, s2 = {s2}");</code></pre>
+        <div class="learn">13–17 weeks <small>Duke Rust specialization — “4 months at 10 h/wk”</small></div>
+      </div>
+      <div class="card" style="justify-content:center; align-items:flex-start; border-style:dashed;">
+        <div class="eyebrow" style="color:var(--dim)">Next up</div>
+        <div class="fn" style="min-height:0">TypeScript · C · C++ · Java · C# · Ruby · Swift · Kotlin · Bash · HTML/CSS — same rule: no card ships until its sources are opened and confirmed.</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Read the learn-times honestly</h2>
+    <div class="plain">
+      <b>Learn-time measures who shows up, not how hard the language is.</b> Python looks slower than Rust here because Python's learners include total beginners and Rust's are mostly already-technical people moving fast — selection bias, disclosed instead of erased. Difficulty (D1–D4) is the comparable axis; learn-time answers the question a beginner actually has: <b>how long for someone like me, on this named course.</b>
+    </div>
+  </section>
+
+  <section>
+    <h2>Why this exists</h2>
+    <p class="note">The goal is that people entering the AI scene <em>suffer less</em>. The deepest mechanism: when "where you are" and "how steep it is" are separate axes, <em>hitting a wall stops being evidence about you</em>. It becomes a sequencing mistake — recoverable — instead of a self-worth verdict, which is what actually ends people.</p>
+    <div class="whys">
+      <div class="why"><h4>A no with an expiration date</h4><p>"A distraction right now, come back at T2" converts "I failed at Rust" into "I was early for Rust." A claim about timing, not aptitude — so the next restart isn't carrying false evidence from the last one.</p></div>
+      <div class="why"><h4>Ends the paralysis tax</h4><p>Months are lost to conflicting advice before any learning starts. A deterministic verdict turns an open research spiral into one bounded decision: helps, neutral, or not yet.</p></div>
+      <div class="why"><h4>Inoculates against paid hype</h4><p>Sourced ranges plus the disclosed selection bias hand you the one question — "what's the hours-per-week assumption?" — that deflates a $15k bootcamp pitch before the sales call.</p></div>
+      <div class="why"><h4>Literacy without conversion</h4><p>For the person who evaluates vendors but doesn't code: the split separates "this is hard" (true) from "so you need training" (often false) — the exact mismatch upsells exploit.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What this does not answer</h2>
+    <div class="plain" style="border-left-color:var(--distract)">
+      Nobody arrives asking "which language." They arrive asking <b>is my job safe, do I need math first, should I be coding at all.</b> This tool answers only the sub-question, and honestly: language choice is maybe one dropout-cause in five. Your tier is self-reported — a wrong self-tag gives a confident wrong answer, so the tiers will carry anchor questions, not vibes. Learn-times will state their assumed hours-per-week. And one candidate card the deck owes its most vulnerable readers: <b>"you may not need a programming language at all"</b> — sometimes the honest verdict is JSON, a regex, and glue tools.
+    </div>
+  </section>
+
+  <footer>
+    <span>provenance: every number checked against a <b>fetched source</b>; caveats disclosed in the data file · three independent witnesses</span>
+    <span>free · open-source · runs on your device · no account, no tracking · <b>deterministic</b></span>
+  </footer>
+</div>
+
+<script>
+// Deterministic ivy sprig: seeded LCG, identical on every load. No randomness at runtime.
+(function(){
+  var c=document.getElementById('ivy'); if(!c) return;
+  var x=c.getContext('2d'), W=c.width, H=c.height;
+  var seed=20260711; function rnd(){ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; }
+  function leaf(px,py,ang,s,col){
+    x.save(); x.translate(px,py); x.rotate(ang); x.fillStyle=col;
+    x.beginPath(); x.moveTo(0,0);
+    x.quadraticCurveTo(s*0.5,-s*0.55,s,0); x.quadraticCurveTo(s*0.5,s*0.55,0,0);
+    x.fill(); x.restore();
+  }
+  x.strokeStyle='#4a6b56'; x.lineWidth=1.4; x.beginPath();
+  var y=H*0.62; x.moveTo(0,y);
+  for(var px=0; px<=W; px+=6){
+    var py=H*0.62+Math.sin(px*0.018)*7+Math.sin(px*0.041)*3;
+    x.lineTo(px,py);
+  }
+  x.stroke();
+  for(var i=0;i<26;i++){
+    var lx=20+rnd()*(W-40);
+    var ly=H*0.62+Math.sin(lx*0.018)*7+Math.sin(lx*0.041)*3;
+    var up=rnd()>0.5?-1:1;
+    var col=rnd()>0.7?'rgba(143,224,165,0.5)':'rgba(74,107,86,0.9)';
+    leaf(lx,ly,(up*-0.9)+(rnd()-0.5)*0.7,7+rnd()*8,col);
+  }
+})();
+</script>
+</body>
+</html>

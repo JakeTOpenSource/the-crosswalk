@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Crosswalk — do you need to code?</title>
+<style>
+  /* The Crosswalk — the front door (2026-07-16). Jake's forest/bronze system, hardened tokens.
+     Single-world by design: the forest ground is the identity across the whole site. Calm,
+     plain, phone-first. Static page (no listeners) — a door, not a machine. No Stable links:
+     this is the human branch; it never points at a horse. */
+  :root{
+    --bg:#16301f; --panel:#2c4a38; --panel2:#24402f; --line:#739e82;
+    --txt:#fafcf7; --dim:#d3decf; --gold:#e3c258;
+    --mint:#8fe0a5; --coral:#ff9d80; --neutral:#a8bcae;
+    --mono:ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  html{background:var(--bg);}
+  body{
+    background:var(--bg); color:var(--txt); margin:0; padding:0 16px 60px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15.5px; font-weight:450; line-height:1.65;
+  }
+  .wrap{max-width:640px; margin:0 auto;}
+  #ivy{display:block; width:100%; height:46px; margin:2px auto 0;}
+  header{padding:2px 0 6px;}
+  .eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:600;}
+  h1{font-size:31px; line-height:1.15; margin:8px 0 6px; color:var(--gold); font-weight:700; text-wrap:balance;}
+  .lede{color:var(--txt); font-size:17px; margin:0 0 10px; max-width:34ch;}
+  .lede b{color:var(--mint); font-weight:600;}
+  .intro{color:var(--dim); margin:0 0 4px; max-width:60ch;}
+  .intro b{color:var(--txt); font-weight:600;}
+  .promise{color:var(--dim); font-size:14.5px; margin:12px 0 0; max-width:60ch;}
+  .promise b{color:var(--txt);}
+
+  h2{font-size:12px; font-family:var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--gold); font-weight:600; margin:30px 0 4px;}
+  .note{color:var(--dim); font-size:13.5px; margin:0 0 12px; max-width:62ch;}
+
+  /* the ladder */
+  .steps{display:flex; flex-direction:column; gap:12px;}
+  a.step{
+    display:flex; gap:14px; align-items:flex-start; text-decoration:none;
+    background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:14px 16px;
+    color:var(--txt); transition:border-color .15s, background .15s;
+  }
+  a.step:hover{border-color:var(--gold); background:var(--panel);}
+  a.step:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+  a.step.primary{border-color:var(--gold); background:var(--panel);}
+  .num{
+    font-family:var(--mono); font-size:14px; font-weight:700; color:var(--bg); background:var(--gold);
+    width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:0 0 auto; margin-top:1px;
+  }
+  .primary .num{background:var(--mint);}
+  .step .body{flex:1;}
+  .step h3{margin:0 0 3px; font-size:16.5px; color:var(--txt); font-weight:650;}
+  .primary .step h3, a.step.primary h3{color:var(--gold);}
+  .step p{margin:0; font-size:13.5px; color:var(--dim); line-height:1.55;}
+  .step .go{display:inline-block; margin-top:8px; font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:.04em; color:var(--mint);}
+  .primary .step .go{color:var(--mint);}
+  .stopnote{
+    margin-top:12px; background:var(--panel); border-left:3px solid var(--mint); border-radius:0 8px 8px 0;
+    padding:10px 14px; color:var(--dim); font-size:13.5px;
+  }
+  .stopnote b{color:var(--txt);}
+
+  /* smaller card rows */
+  .cards{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media (max-width:520px){ .cards{grid-template-columns:1fr;} }
+  a.card{
+    text-decoration:none; background:var(--panel2); border:1px solid var(--line); border-radius:10px;
+    padding:13px 15px; color:var(--txt); transition:border-color .15s, background .15s;
+  }
+  a.card:hover{border-color:var(--gold); background:var(--panel);}
+  a.card:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+  a.card h3{margin:0 0 3px; font-size:15px; color:var(--txt); font-weight:650;}
+  a.card .min{font-family:var(--mono); font-size:11px; color:var(--gold); letter-spacing:.06em;}
+  a.card p{margin:4px 0 0; font-size:13px; color:var(--dim); line-height:1.5;}
+  a.wide{display:block;}
+  a.wide h3{font-size:15.5px;}
+
+  footer{margin-top:34px; border-top:1px solid var(--line); padding-top:14px; color:var(--dim); font-size:12px; font-family:var(--mono);}
+  footer .built{display:block; margin-top:8px; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; font-size:13px; color:var(--dim); max-width:58ch;}
+  footer .built b{color:var(--txt);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="ivy" width="640" height="46" aria-hidden="true"></canvas>
+  <header>
+    <div class="eyebrow">The Crosswalk · the honest front door</div>
+    <h1>Should you learn to code?</h1>
+    <p class="lede">Maybe. Maybe not. <b>It's a real question, and it's fine if the answer is no.</b></p>
+    <p class="intro">Bootcamps sell "learn it." Agencies sell "hire it." AI companies sell "let us do it." Everyone is selling their own door, so nobody tells you the honest trade-offs first. <b>This is the free lobby before all three doors — with no stake in which one you take.</b> No account, nothing to buy, nothing tracked.</p>
+    <p class="promise">In a few minutes you can find out whether your problem needs code at all, and if it does, whether to <b>learn it</b>, <b>direct an AI</b>, or <b>hire a person</b> — priced against your real hours, money, and deadline.</p>
+  </header>
+
+  <section>
+    <h2>The walk across</h2>
+    <p class="note">Three steps, in order. You can stop at any one.</p>
+    <div class="steps">
+      <a class="step primary" href="Crosswalk-Router.html">
+        <span class="num">1</span>
+        <span class="body">
+          <h3>Do you need to code at all?</h3>
+          <p>The first and most important question. Most problems people bring to code are really a spreadsheet, an app that already exists, or a checklist — not new code. Four plain questions, an honest answer.</p>
+          <span class="go">Start here &rarr;</span>
+        </span>
+      </a>
+      <a class="step" href="Crosswalk-ThreeDoors.html">
+        <span class="num">2</span>
+        <span class="body">
+          <h3>Who should write it — you, an AI, or a pro?</h3>
+          <p>If you do need code: each door costs something different — time, money, or trust. Set your real hours, budget, and deadline, and see the trade computed for your numbers, not a stranger's.</p>
+          <span class="go">Weigh the three doors &rarr;</span>
+        </span>
+      </a>
+      <a class="step" href="Crosswalk-Matrix.html">
+        <span class="num">3</span>
+        <span class="body">
+          <h3>If you're learning, which language fits you?</h3>
+          <p>A plain map of which languages help you and which are a distraction right now, based on where you're starting from — with a real example and an honest, sourced learn-time for each.</p>
+          <span class="go">See the language map &rarr;</span>
+        </span>
+      </a>
+    </div>
+    <div class="stopnote"><b>Most people can stop after step one.</b> That is a win, not a failure. The cheapest tool that does the job, wins.</div>
+  </section>
+
+  <section>
+    <h2>Two short things to feel</h2>
+    <p class="note">The whole site trusts nothing it cannot test. These let you feel why, with your own hands.</p>
+    <div class="cards">
+      <a class="card" href="Crosswalk-TheMachine.html">
+        <div class="min">60 seconds</div>
+        <h3>The Machine</h3>
+        <p>Feel the difference between a machine that keeps its promise and one that quietly rolls dice. That difference is the difference between code and AI.</p>
+      </a>
+      <a class="card" href="Crosswalk-RedRover.html">
+        <div class="min">2 minutes</div>
+        <h3>The Witness Game</h3>
+        <p>An AI swears its tool works. You cannot read the code. Catch the bug anyway, using nothing but the written promise and a list of what happened.</p>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <h2>The people behind the numbers</h2>
+    <a class="card wide" href="Crosswalk-ReadingRoom.html">
+      <h3>The Reading Room</h3>
+      <p>Every figure on this site traces to a real study, a regulator's record, or a named course — dated and linked, with its population stated so you can judge how far it travels. If this map helps you, these are the people it stands on.</p>
+    </a>
+  </section>
+
+  <footer>
+    The Crosswalk · free · open source · runs on your device · no account, no tracking
+    <span class="built">Built by a non-coder who shipped working tools by directing AI, and wanted this map before he had it. If a step is wrong for you, trust your own testing over any claim here — including mine.</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  // One flourish: a deterministic ivy sprig. Seeded LCG, identical every load — the site's
+  // brand and its determinism in one gesture. No clock, no randomness at runtime.
+  var c = document.getElementById("ivy"); if (!c || !c.getContext) return;
+  var x = c.getContext("2d"), W = c.width, H = c.height;
+  var seed = 20260716; function rnd(){ seed = (seed*1103515245+12345)%2147483648; return seed/2147483648; }
+  function leaf(px, py, ang, s, col){
+    x.save(); x.translate(px, py); x.rotate(ang); x.fillStyle = col;
+    x.beginPath(); x.moveTo(0,0); x.quadraticCurveTo(s*0.5,-s*0.55,s,0); x.quadraticCurveTo(s*0.5,s*0.55,0,0); x.fill(); x.restore();
+  }
+  x.strokeStyle = "#4a6b56"; x.lineWidth = 1.3; x.beginPath();
+  var y0 = H*0.66;
+  for (var px = 0; px <= W; px += 6){ var py = y0 + Math.sin(px*0.02)*5 + Math.sin(px*0.045)*2; if (px===0) x.moveTo(px,py); else x.lineTo(px,py); }
+  x.stroke();
+  for (var i = 0; i < 22; i++){
+    var lx = 24 + rnd()*(W-48);
+    var ly = y0 + Math.sin(lx*0.02)*5 + Math.sin(lx*0.045)*2;
+    var up = rnd() > 0.5 ? -1 : 1;
+    var col = rnd() > 0.72 ? "rgba(143,224,165,0.5)" : "rgba(74,107,86,0.9)";
+    leaf(lx, ly, (up*-0.9) + (rnd()-0.5)*0.7, 6 + rnd()*7, col);
+  }
+})();
+</script>
+</body>
+</html>

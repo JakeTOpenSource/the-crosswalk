@@ -1,0 +1,161 @@
+{
+ "_meta": {
+  "project": "The Crosswalk",
+  "file": "route-evidence",
+  "version": "0.1-draft",
+  "generated": "2026-07-13",
+  "rule": "Every claim carries its population and denominator; fetched=true means the URL was opened by the sweep agent. Contradictions preserved, not smoothed (METR vs Peng measure different worlds: elite devs in huge familiar repos vs freelancers on a greenfield toy task).",
+  "provenance": "3-agent fetch-verified sweep 2026-07-13, 76 tool calls, all findings fetched=true."
+ },
+ "sweeps": [
+  {
+   "id": "ai-coding-rcts",
+   "findings": [
+    {
+     "claim": "In a randomized controlled trial, when experienced open-source developers were allowed to use AI tools (primarily Cursor Pro with Claude 3.5/3.7 Sonnet) on real issues in their own large repositories, they took 19% LONGER to complete tasks than when working without AI — despite forecasting beforehand that AI would speed them up by 24%, and still believing afterward that it had sped them up by ~20%.",
+     "population": "16 experienced open-source developers, 246 real coding issues (bug fixes/features/refactors) on repositories they knew well (avg. ~5 years experience and ~1,500 commits on the repo, repos averaging 22k+ stars / 1M+ lines of code); ~15 tasks per developer, ~2 hours per task; 56% had never used Cursor before the study, but 90%+ had substantial general LLM prompting experience.",
+     "source_title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity (METR, July 2025)",
+     "source_url": "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/",
+     "fetched": true,
+     "caveat": "No confidence interval for the 19% figure was surfaced in the blog summary or abstract (only the full PDF likely has it — not independently verified here). METR itself cautions results are specific to this narrow population (elite devs on mature, complex codebases, early-2025 tools) and should not be generalized to all developers or all tasks; the paper reportedly tests ~20 candidate explanations for the slowdown without conclusively isolating a single cause."
+    },
+    {
+     "claim": "In a controlled experiment, developers with access to GitHub Copilot completed a toy task (\"implement an HTTP request server\" in JavaScript, parsing requests and serving files with correct status codes, passing 12 automated tests) 55.8% faster than a control group without Copilot (95% CI: 21%–89%, p=0.0017). Treatment group average: 71.17 minutes; control group average: 160.89 minutes.",
+     "population": "95 developers recruited via Upwork; 70 completed the task and survey (35 treatment/35 control, randomly assigned after contract acceptance). Participants were mostly aged 25-34, largely from India and Pakistan, median income $10,000-$19,999, average ~6 years coding experience, ~9 hours/day on programming — i.e., professional freelance developers, not a broad or Western-industry-representative sample.",
+     "source_title": "The Impact of AI on Developer Productivity: Evidence from GitHub Copilot (Peng, Kalliamvakou, Cihon, Demirer 2023, arXiv 2302.06590)",
+     "source_url": "https://arxiv.org/abs/2302.06590",
+     "fetched": true,
+     "caveat": "Single, narrow, greenfield task (one HTTP server, ~2-3 hour scope) with automated pass/fail tests — not representative of maintaining large/legacy codebases (contrast with METR's finding above, which used real large-repo issues and found the opposite direction of effect). The paper itself reports heterogeneous effects across participants."
+    },
+    {
+     "claim": "Participants with access to an AI code assistant (OpenAI codex-davinci-002) wrote significantly LESS secure code than a control group without AI assistance on 4 of 5 security-relevant programming tasks, and were simultaneously MORE likely to believe their code was secure than the control group — despite it often being less secure.",
+     "population": "47 participants total (33 AI-assisted / 14 control) after exclusions; 66% undergraduates, 19% graduate students, 15% industry professionals; 62% had 0-5 years programming experience; 87% aged 18-24. Five tasks across Python, JavaScript, and C (e.g., symmetric encryption, ECDSA message signing, sandboxed file access, SQL query construction, integer-to-string conversion).",
+     "source_title": "Do Users Write More Insecure Code with AI Assistants? (Perry, Srivastava, Kumar, Boneh; arXiv 2211.03622, ACM CCS 2023)",
+     "source_url": "https://arxiv.org/html/2211.03622v3",
+     "fetched": true,
+     "caveat": "Sample is small (n=47) and skews young/junior (mostly students, not working security engineers); control group (n=14) is notably smaller than the AI group (n=33), which widens uncertainty on the control estimates. Effect sizes were task-specific and not uniform: e.g. Q2 (ECDSA signing) only 3% of AI-assisted participants produced a secure solution vs 21% of control (p=0.039); Q4 (SQL) 36% of AI-assisted participants were vulnerable to SQL injection vs 7% of control (p=0.041); one task (C string conversion) showed mixed/inconclusive results. This is also an older-generation AI assistant (codex-davinci-002, 2022-era), not current frontier coding models."
+    },
+    {
+     "claim": "The term \"vibe coding\" originates from a single X (Twitter) post by Andrej Karpathy on February 2, 2025, in which he wrote (per Wikipedia's quotation of the original post, itself citing the tweet): \"There's a new kind of coding I call 'vibe coding', where you fully give in to the vibes, embrace exponentials, and forget that the code even exists,\" describing a workflow (via Cursor Composer with Sonnet, largely voice-dictated through SuperWhisper) suited to \"throwaway weekend projects\" rather than production code.",
+     "population": "N/A — this is a definitional/origin claim, not an effect size. No participants; it documents a single public post by one individual (Karpathy) and its subsequent adoption (e.g., Merriam-Webster added it as a slang/trending term in March 2025).",
+     "source_title": "Vibe coding (Wikipedia article quoting Karpathy's original Feb 2, 2025 X post)",
+     "source_url": "https://en.wikipedia.org/wiki/Vibe_coding",
+     "fetched": true,
+     "caveat": "Direct fetch of the original X/Twitter post (x.com/karpathy/status/1886192184808149383) failed with an HTTP 402 (paywall) error from the fetch tool, so this is confirmed via a near-primary source (Wikipedia, which quotes and cites the original post) rather than the raw tweet itself. A prior WebSearch also surfaced an X-hosted preview of the same tweet text, which matched."
+    }
+   ]
+  },
+  {
+   "id": "novice-ai-studies",
+   "findings": [
+    {
+     "claim": "In a controlled experiment, novices with access to an OpenAI Codex-based code generator had a 1.15x higher task completion rate and 1.8x higher scores on Python code-authoring tasks than a control group without it. Critically, having used Codex did NOT decrease performance on subsequent manual code-modification tasks, and one-week-later retention post-test scores were slightly better (not statistically significant overall, but significantly better for those with higher prior programming knowledge).",
+     "population": "n=69 novice learners, ages 10-17, working through 45 Python tasks in a self-paced 'Coding Steps' environment; half randomly assigned Codex access, half not.",
+     "source_title": "Kazemitabaar et al., 'Studying the Effect of AI Code Generators on Supporting Novice Learners in Introductory Programming' (CHI 2023)",
+     "source_url": "https://arxiv.org/abs/2302.07427",
+     "fetched": true,
+     "caveat": "This is the most positive result in the sweep for pure skill-building, but the task was short, scaffolded exercises, not open-ended app-building, and the control group used no AI at all (not compared against AI-with-verification-training)."
+    },
+    {
+     "claim": "First-year CS1 students given 30 minutes with GitHub Copilot on a Minesweeper-style assignment showed two novel failure-prone interaction patterns the authors named 'shepherding' (coercing the tool via slow, char-by-char typing instead of trusting it) and 'drifting' (accepting an incorrect suggestion, spiraling into a 'debugging rabbit hole,' then cycling to a new suggestion with no clear direction). 13 of 19 participants (68%) accepted a Copilot suggestion and then deleted it without ever modifying it — evidence of premature, non-evaluative acceptance. Over-reliance/'outsourcing' anxiety was voiced by 17 of 19 participants (89%) in post-task interviews. Because Copilot's suggestions were only about 70-80% accurate on intro-level problems, and novices could not reliably tell which 20-30% were wrong, errors propagated through their adaptation attempts.",
+     "population": "n=19 first-year university students (5 women, 14 men), enrolled in an intro C++ course at a Midwestern US private research university, self-described as having little to no prior programming experience, none with prior Copilot exposure.",
+     "source_title": "Prather et al., '\"It's Weird That it Knows What I Want\": Usability and Interactions with Copilot for Novice Programmers' (ACM TOCHI 2024)",
+     "source_url": "https://arxiv.org/abs/2304.02491",
+     "fetched": true,
+     "caveat": "This is the direct empirical answer to the 'inability to debug' failure mode in the CS1-with-Copilot literature: novices could not reliably assess suggestion correctness and treated accept/reject as trial-and-error rather than evaluation."
+    },
+    {
+     "claim": "When an entire CS1 course was redesigned to integrate LLM tools as learning aids, exam performance and demographic achievement gaps were 'largely similar to historical outcomes' from prior course offerings that had no LLM integration -- i.e., LLM access did not close (or worsen) the traditional achievement gap on timed exams. However, on large open-ended projects, the paper reports the usual achievement gap did not appear when students could use LLM tools, suggesting the benefit of AI assistance shows up most on unstructured, project-style work rather than exam-style assessment. Students were 'predominantly' positive but some voiced over-reliance concerns.",
+     "population": "Students in one redesigned introductory CS1 course at a large research university (exact enrollment n not stated in the fetched abstract/summary).",
+     "source_title": "Vadaparty et al., 'Integrating Large Language Models and Evaluating Student Outcomes in an Introductory Computer Science Course' (Australasian Computing Education Conference 2026)",
+     "source_url": "https://arxiv.org/pdf/2510.18806",
+     "fetched": true,
+     "caveat": "Full-text extraction of the PDF failed (binary/metadata only was retrieved); this claim comes from the readable abstract plus limited pulled text, not a verified read of the full results section, so exact sample size and effect sizes are not confirmed."
+    },
+    {
+     "claim": "Non-programmer business professionals reviewing AI-generated data-analysis work (feature engineering, model selection, exploratory analysis) missed serious problems at high rates: 0 of 10 participants caught a feature-engineering omission (Task 1), 0 of 10 caught an optimization flaw (Task 3), and only 5 of 10 (improving to 8 of 9, 88.9%, once formatting was changed) caught a pricing-range issue (Task 4). Across all flaws found, participants leaned toward 'broad rather than critically assessing detailed steps,' and most overlooked a seasonality pattern in sales data that was directly relevant to their own marketing domain -- i.e., verification gaps persisted even in the reviewers' own area of expertise.",
+     "population": "n=10 (preliminary study) and n=18 follow-up (9 new + 9 repeat) marketing/sales/business-development professionals with no programming or data-science background, evaluating AI-generated analyses of a 27-week TV-company sales dataset.",
+     "source_title": "'Non-programmers Assessing AI-Generated Code: A Case Study of Business Users Analyzing Data' (arXiv preprint)",
+     "source_url": "https://arxiv.org/html/2508.06484v1",
+     "fetched": true,
+     "caveat": "arXiv preprint; peer-reviewed publication venue not confirmed. This is not novices writing code themselves but reviewing/verifying AI-written analysis -- directly relevant to the 'verification gap' failure mode but a distinct task from shipping software."
+    },
+    {
+     "claim": "Non-programmers (limited programming experience, ages 16-30) directing an LLM-powered natural-language system to program a physical/virtual robot completed all three assigned tasks (16 of 16 participants finished all tasks), and rated the tool as usable (SUS score 72.3, 'good'). But only 10 of 16 (62.5%) finished within the 25-minute time limit per task, and participants reported concrete debugging difficulty tracking what the AI had changed ('I'm not sure where it made changes'), plus complaints about the LLM producing unstructured or overly long output that felt like a 'system malfunction.' Only 4 of 16 (25%) actually used the built-in debugging aid.",
+     "population": "n=16 (8 male, 8 female), ages 16-30 (mean 22.9), described as having limited programming experience and varied familiarity with LLM tools, tested on robot-service programming tasks (office patrol, exhibition tour, visitor guidance).",
+     "source_title": "'Cocobo: Exploring Large Language Models as the Engine for End-User Robot Programming' (arXiv preprint)",
+     "source_url": "https://arxiv.org/pdf/2407.20712",
+     "fetched": true,
+     "caveat": "arXiv preprint; peer-reviewed venue not confirmed. Task success here means completing a bounded, scaffolded task with a flowchart-based interface layered on the LLM, not open-ended software creation -- so 100% completion should not be generalized to arbitrary app-building."
+    },
+    {
+     "claim": "Non-AI-expert end users trying to complete PowerPoint/Excel tasks by following instructions from GPT-4-based assistants succeeded only 35-55% of the time even with a retrieval-augmented assistant tuned to the software's own documentation (35% vs. 45% for PowerPoint, 40% vs. 55% for Excel, baseline vs. tuned assistant). The core failure was NOT the AI's accuracy alone -- 10 of 16 participants could not recognize the AI hallucinating a nonexistent menu option, and one participant explicitly said: 'Because it is AI, how can it be wrong? I am going to stop using my brain.' Only 3 of 16 participants recognized that LLM output could be unreliable at all, and 9 of 16 blamed themselves rather than the AI when instructions didn't match the real software.",
+     "population": "n=16 end users (9 female, 7 male) from CS, Engineering, Business, and Arts backgrounds, occasional-to-frequent PowerPoint/Excel users, not software developers; 10 of 16 had used ChatGPT before but never for software task-completion.",
+     "source_title": "'Why and When LLM-Based Assistants Can Go Wrong: Investigating the Effectiveness of Prompt-Based Interactions for Software Help-Seeking' (arXiv preprint)",
+     "source_url": "https://arxiv.org/abs/2402.08030",
+     "fetched": true,
+     "caveat": "arXiv preprint; peer-reviewed venue not confirmed. This is the clearest documented case of blind over-reliance (a participant using the exact words 'stop using my brain') and a large verification gap in a genuinely non-programmer population doing software tasks, though the tasks were following instructions in existing software rather than writing/shipping new code."
+    },
+    {
+     "claim": "In a within-subjects study, undergraduate CS students with Copilot completed feature-implementation tasks 34.9% faster (837s vs. 1,286s) and passed 50% more tests (6.30 vs. 4.20) than without it, but their process shifted from 'read -> understand -> implement' to 'prompt -> view response -> implement,' and several explicitly worried this undermined comprehension: one said Copilot 'didn't help me understand necessarily because it just kind of gave me the answer,' and another said that without understanding the codebase 'you're probably even a little bit better off without Copilot.' Higher performers used Copilot selectively (inline edits); lower performers pasted whole generated blocks wholesale.",
+     "population": "n=10 undergraduate (3rd/4th year) computer science students at Oregon State University with strong prior web-development coursework (80% earned A grades previously); 8 of 10 had no prior Copilot experience.",
+     "source_title": "'The Effects of GitHub Copilot on Computing Students' Programming Effectiveness, Efficiency, and Processes in Brownfield Programming Tasks' (arXiv preprint)",
+     "source_url": "https://arxiv.org/html/2506.10051v1",
+     "fetched": true,
+     "caveat": "These are experienced upper-level CS students, not novices or non-programmers -- included only as the closest available 'Copilot in a course-adjacent setting' data point per the requested sweep; do not generalize its productivity numbers to true beginners."
+    }
+   ]
+  },
+  {
+   "id": "route-costs",
+   "findings": [
+    {
+     "claim": "BLS's headline 'Quick Facts' 2024 median pay for the combined occupation 'Software Developers, Quality Assurance Analysts, and Testers' is $131,450/year ($63.20/hour). But the detailed Pay section breaks this same page into two sub-roles: median annual wage for software developers specifically was $133,080 (May 2024), while software quality assurance analysts and testers specifically was $102,610 (May 2024). These are two different numbers on the same page depending on which line you quote.",
+     "population": "U.S. software developers, and separately QA analysts/testers, as classified by BLS OES wage survey, May 2024 data (n = full national wage survey, not a sample)",
+     "source_title": "Software Developers, Quality Assurance Analysts, and Testers : Occupational Outlook Handbook",
+     "source_url": "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",
+     "fetched": true
+    },
+    {
+     "claim": "Overall employment in the combined 'software developers, QA analysts, and testers' occupation is projected to grow 15% from 2024 to 2034 (much faster than average), with about 129,200 average annual openings projected over the decade (1,895,500 jobs counted in 2024; employment change +287,900).",
+     "population": "U.S. software developers + QA analysts + testers, BLS national employment projections, 2024-2034 decade",
+     "source_title": "Software Developers, Quality Assurance Analysts, and Testers : Occupational Outlook Handbook (Job Outlook section)",
+     "source_url": "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",
+     "fetched": true
+    },
+    {
+     "claim": "By contrast, the separate BLS occupation 'Computer Programmers' has a lower median pay ($98,670/year, $47.44/hour, May 2024) and a projected employment DECLINE of 6% from 2024 to 2034 (121,200 jobs in 2024; employment change -7,200). Despite the decline, ~5,500 average annual openings are still projected, all attributed to worker replacement/turnover, not growth.",
+     "population": "U.S. computer programmers (a narrower, separately-tracked BLS occupation, distinct from 'software developers'), BLS national data, 2024-2034 decade",
+     "source_title": "Computer Programmers : Occupational Outlook Handbook",
+     "source_url": "https://www.bls.gov/ooh/computer-and-information-technology/computer-programmers.htm",
+     "fetched": true,
+     "caveat": "The 'software developers' and 'computer programmers' categories are genuinely different, non-overlapping BLS occupations with opposite growth trajectories (+15% vs -6%) -- conflating them overstates or understates the outlook depending on which one a claim is really about."
+    },
+    {
+     "claim": "Upwork's own published rate guide states typical public profile hourly rates run: Beginner $10-25/hr, Intermediate $25-60/hr, Advanced/Expert $60-120+/hr, with 'highly specialized roles in development, AI, and consulting often reach $75-150+ per hour.' Separately, Upwork's Future Workforce Index 2025 (cited within this same article) found full-time skilled freelancers reported a median annual income of $85,000, which Upwork itself converts to 'roughly $41 per hour' assuming a 40hr/week, 52-week year.",
+     "population": "Upwork's own freelancer base (unspecified sample size); rate bands are platform-wide self-reported profile rates across all skill categories, not developers alone; the $85k/$41-hr figure is specifically 'full-time skilled freelancers' per Upwork's Future Workforce Index 2025 survey",
+     "source_title": "Upwork Hourly Rates: Average Rates by Skill and Experience in 2026 (Upwork Team, published May 12, 2026)",
+     "source_url": "https://www.upwork.com/resources/upwork-hourly-rates",
+     "fetched": true,
+     "caveat": "This is Upwork's own marketing/resource article, not a raw dataset -- it gives directional bands, not a per-developer-category breakout with a stated sample size. The 'Development and IT' category was listed by name on the page but its specific numeric range rendered in a chart/graphic that the text extraction did not capture, so I cannot cite a dev-specific number from this page beyond the platform-wide bands above."
+    },
+    {
+     "claim": "The CFPB's April 17, 2024 order (docket 2024-CFPB-0001) against coding bootcamp BloomTech (f/k/a Lambda School) states BloomTech's tuition was $20,000, financed for 'nearly all' students via income share agreements (ISAs) requiring a percentage of monthly income once graduates land a qualifying job paying at least $50,000/year. The order permanently bans BloomTech from consumer-lending activity, bans founder Austen Allred from student-lending for 10 years, and imposes civil penalties of $64,235 (BloomTech) and $100,000 (Allred).",
+     "population": "BloomTech (six-to-nine-month bootcamp programs in web development, data science, backend engineering); this is a regulatory finding about one specific bootcamp's tuition and ISA terms, not an industry-wide average",
+     "source_title": "BloomTech Inc., d/b/a Bloom Institute of Technology; and Austen Allred -- CFPB Enforcement Action",
+     "source_url": "https://www.consumerfinance.gov/enforcement/actions/bloomtech-inc-and-austen-allred/",
+     "fetched": true,
+     "caveat": "Secondary legal-blog summaries (not fetched directly, so not claimed as confirmed here) describe the ISA as 17% of pre-tax qualifying income, capped at $30,000 total or 24 payments -- these specific numbers were NOT visible on the CFPB page I actually fetched, so treat them as unconfirmed pending a direct read of the linked Consent Order PDF."
+    },
+    {
+     "claim": "CS50x (Harvard's 'CS50: Introduction to Computer Science' via edX) can be taken on a free audit track, which the page states gives access to 'lectures, readings, and most assignments' at no cost; learners can 'upgrade anytime before the course deadline to complete graded work and earn a verified certificate' for a fee.",
+     "population": "Anyone enrolling via the public edx.org/cs50 landing page (self-paced, no admission requirement)",
+     "source_title": "CS50: Harvard's computer science courses and certificates | edX",
+     "source_url": "https://www.edx.org/cs50",
+     "fetched": true,
+     "caveat": "The specific verified-certificate price range ($50-$300 per course, sometimes reported elsewhere as $90-$300) came from a WebSearch snippet of edX's general 'verified certificate' explainer page, not from the /cs50 page itself -- I did not directly fetch that pricing page, so the free-audit claim is confirmed but the exact certificate dollar figure is not independently verified here."
+    }
+   ]
+  }
+ ]
+}

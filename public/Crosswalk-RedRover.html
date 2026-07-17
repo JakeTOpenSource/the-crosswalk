@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Witness Game — The Crosswalk</title>
+<style>
+  /* Crosswalk sandbox 03 — red rover, three walls (2026-07-14).
+     Design (Jake): a crosswalk red rover on the witness framing. Aim at where the tool
+     DECOUPLES from its promise -> your probe is accepted through the line (bug caught).
+     Aim on sound ground -> nothing couples -> rejected (bounce). Aim, not force: force is
+     inert by design, only LOCATION matters. Numbers demoted to an on-demand ledger.
+     Hardened forest/bronze tokens. Two audiences: humans feel it; agents run it via window.WITNESS. */
+  :root{
+    --bg:#16301f; --panel:#2c4a38; --panel2:#24402f; --line:#739e82;
+    --txt:#fafcf7; --dim:#d3decf; --gold:#e3c258;
+    --mint:#8fe0a5; --coral:#ff9d80; --neutral:#a8bcae;
+    --mono:ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  html{background:var(--bg);}
+  body{
+    background:var(--bg); color:var(--txt); margin:0; padding:18px 14px 60px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15.5px; font-weight:450; line-height:1.6;
+  }
+  .wrap{max-width:600px; margin:0 auto;}
+  .eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:600;}
+  h1{font-size:27px; color:var(--gold); margin:6px 0 4px; font-weight:700;}
+  .mission{color:var(--dim); margin:0 0 14px; max-width:54ch;}
+  .mission b{color:var(--txt);}
+
+  .bugs{display:flex; gap:8px; margin:0 0 12px;}
+  .bugs button{
+    font-family:var(--mono); font-size:12px; color:var(--dim); background:var(--panel2);
+    border:1.5px solid var(--line); border-radius:20px; min-height:36px; padding:5px 14px; cursor:pointer;
+  }
+  .bugs button[aria-pressed="true"]{color:var(--bg); background:var(--gold); border-color:var(--gold); font-weight:700;}
+  .bugs button.caught{color:var(--mint); border-color:var(--mint);}
+  .bugs button[aria-pressed="true"].caught{color:var(--bg); background:var(--mint); border-color:var(--mint);}
+  .bugs button:disabled{opacity:.4; cursor:not-allowed;}
+  .bugs button:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+
+  .case{background:var(--panel); border:1.5px solid var(--gold); border-radius:8px; padding:12px 16px;}
+  .case .aisays{font-size:13px; color:var(--dim); margin-bottom:6px;}
+  .case .aisays .chip{font-family:var(--mono); font-size:10.5px; color:var(--bg); background:var(--mint); border-radius:3px; padding:1px 7px; font-weight:700;}
+  .case .ptext{font-size:16px; color:var(--txt);}
+  .case .ptext b{color:var(--gold);}
+
+  .arena{margin-top:12px; background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:6px;}
+  canvas{display:block; width:100%; height:auto; border-radius:6px;}
+
+  .say{
+    margin-top:12px; background:var(--panel); border-left:3px solid var(--gold); border-radius:0 8px 8px 0;
+    padding:10px 14px; font-size:15px; min-height:2.8em;
+  }
+  .say.hit{border-left-color:var(--coral);}
+  .say b{color:var(--gold);}
+  .say.hit b{color:var(--coral);}
+  .next{display:block; margin-top:4px; color:var(--mint); font-weight:600;}
+  .say.hit .next{color:var(--coral);}
+
+  .controls{margin-top:12px;}
+  .ctl-label{font-size:13px; color:var(--dim); margin-bottom:6px;}
+  .btnrow{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+  button{
+    font-family:var(--mono); font-size:15px; color:var(--txt); background:var(--panel);
+    border:1.5px solid var(--line); border-radius:6px; min-width:44px; min-height:44px;
+    padding:8px 12px; cursor:pointer;
+  }
+  button:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+  button:disabled{opacity:.45; cursor:not-allowed;}
+  input[type=number]{
+    width:130px; font-family:var(--mono); font-size:16px; color:var(--txt);
+    background:var(--bg); border:1.5px solid var(--line); border-radius:6px; padding:9px 12px;
+  }
+  input[type=number]:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+  #send{background:var(--gold); color:var(--bg); font-weight:700; padding:10px 22px; letter-spacing:.05em;}
+  #send:disabled{background:var(--panel); color:var(--dim);}
+
+  details.ledger{margin-top:14px; background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:8px 14px;}
+  details.ledger summary{cursor:pointer; font-family:var(--mono); font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); font-weight:600;}
+  details.ledger summary:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+  .ledgerbox{overflow-x:auto; margin-top:10px;}
+  table{border-collapse:collapse; width:100%; font-family:var(--mono); font-size:13px;}
+  th,td{padding:6px 10px; text-align:left; border-bottom:1px solid var(--line); white-space:nowrap;}
+  thead th{color:var(--gold); font-size:11px; letter-spacing:.08em; text-transform:uppercase; border-bottom:1px solid var(--gold);}
+  tbody tr:last-child td{border-bottom:none;}
+  td.ok{color:var(--mint);} td.broken{color:var(--coral); font-weight:700;}
+  .empty{color:var(--dim); padding:4px 2px; font-family:var(--mono); font-size:12.5px; caption-side:top; text-align:left;}
+
+  .confession{display:none; margin-top:16px; background:var(--panel2); border:1.5px solid var(--coral); border-radius:8px; padding:14px 18px;}
+  .confession.show{display:block;}
+  .confession h2{margin:0 0 8px; font-size:15px; color:var(--coral);}
+  .confession .diff{font-family:var(--mono); font-size:14px; line-height:1.9;}
+  .confession .diff .spec{color:var(--mint);}
+  .confession .diff .code{color:var(--coral);}
+  .confession p{margin:8px 0 0; color:var(--dim); font-size:14px;}
+  .confession b{color:var(--txt);}
+  #nextbug{margin-top:12px; background:var(--gold); color:var(--bg); font-weight:700; width:100%; padding:11px;}
+
+  .payoff{display:none; margin-top:16px; background:var(--panel); border:1.5px solid var(--gold); border-radius:8px; padding:16px 18px;}
+  .payoff.show{display:block;}
+  .payoff h2{margin:0 0 6px; font-size:16px; color:var(--gold);}
+  .payoff p{margin:0 0 10px; color:var(--dim); font-size:14.5px;}
+  .payoff p:last-child{margin:0;}
+  .payoff b{color:var(--txt);}
+  .payoff ol{margin:6px 0 10px; padding-left:22px; color:var(--dim); font-size:14.5px;}
+  .payoff li{margin:4px 0;}
+  .payoff a{color:var(--mint);}
+  .word{font-family:var(--mono); color:var(--mint); font-weight:700;}
+  .scoreline{font-family:var(--mono); font-size:13.5px; color:var(--gold); border-top:1px solid var(--line); padding-top:10px; margin-top:12px;}
+  .scoreline b{color:var(--txt);}
+  #replay{margin-top:10px; width:100%; padding:11px; font-weight:700;}
+
+  footer{margin-top:28px; border-top:1px solid var(--line); padding-top:12px; color:var(--dim); font-size:11.5px; font-family:var(--mono);}
+  footer .honest{display:block; margin-top:8px; font-size:12px; max-width:56ch;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">The Crosswalk · the witness game · three walls</div>
+  <h1>Red rover — find the seam</h1>
+  <p class="mission">An AI built three tools and swears they all work. <b>Each hides one bug.</b> You cannot read the code — you can only send orders at the line and watch where it holds. Aim where the tool <b>breaks its promise</b> and your probe goes through: caught. Aim anywhere sound and it bounces. <b>This is aim, not force</b> — no amount of shoving opens a strong link. And here is the challenge: <b>par is one probe per wall.</b> Every seam can fall to a single aimed shot, if you read the promise first.</p>
+
+  <div class="bugs" id="levels" role="group" aria-label="The three walls">
+    <button data-level="0" aria-pressed="true">Bug 1</button>
+    <button data-level="1" aria-pressed="false" disabled>Bug 2</button>
+    <button data-level="2" aria-pressed="false" disabled>Bug 3</button>
+  </div>
+
+  <div class="case">
+    <div class="aisays">The AI: <span id="claimmsg"></span> <span class="chip">✓ IT WORKS</span></div>
+    <div class="ptext" id="ptext"></div>
+  </div>
+
+  <div class="arena">
+    <canvas id="arena" width="560" height="240" aria-hidden="true"></canvas>
+  </div>
+
+  <div class="say" id="say" role="status" aria-live="polite"></div>
+
+  <div class="controls">
+    <div class="ctl-label">Quick aims:</div>
+    <div class="btnrow" id="quicks"></div>
+    <div class="btnrow" style="margin-top:10px;">
+      <label for="amt" style="position:absolute;left:-9999px;">Amount in dollars</label>
+      <input type="number" id="amt" inputmode="decimal" step="0.01" placeholder="">
+      <button id="send" disabled>SEND PROBE</button>
+    </div>
+  </div>
+
+  <details class="ledger">
+    <summary>Show the numbers</summary>
+    <div class="ledgerbox">
+      <table>
+        <caption class="empty" id="emptycap">Every probe is written here. The list is the witness — it has no feelings and takes no sides.</caption>
+        <thead>
+          <tr><th scope="col">#</th><th scope="col">sent</th><th scope="col">promise says</th><th scope="col">tool said</th><th scope="col">verdict</th></tr>
+        </thead>
+        <tbody id="ledger"></tbody>
+      </table>
+    </div>
+  </details>
+
+  <div class="confession" id="confession">
+    <h2 id="confhead">The box, opened</h2>
+    <div id="confbody"></div>
+    <button id="nextbug">Next wall →</button>
+  </div>
+
+  <div class="payoff" id="payoff">
+    <h2>Three walls, one method — now you own it</h2>
+    <p>You held code accountable three times without reading a line of it, and every catch landed in the same family of places: <b>where the rule changes, where nothing lives, where the limit ends.</b> That is not luck — bugs cluster in the cases the writer was not picturing when they wrote the rule. Each catch is what mathematicians call a <span class="word">witness</span>: one concrete case that settles the argument. A thousand bounces never prove a tool right; <b>one breach proves it wrong.</b></p>
+    <p><b>The practice loop, for every AI-built thing from now on</b> — each step backed by the field's own data:</p>
+    <ol>
+      <li><b>Get the promise in writing.</b> "It works" is a claim, not a fact — works at <em>what</em>?</li>
+      <li><b>Aim at the edges first:</b> thresholds, zero and empty, the biggest and smallest allowed.</li>
+      <li><b>Write every probe down.</b> Feelings misjudge: experts in one study believed AI made them 20% faster while it measurably made them 19% slower.</li>
+      <li><b>Stay in the loop.</b> Iterating with the AI beats blind delegation in real-world use (52% vs 45%), and hands-off delegation quietly loses.</li>
+    </ol>
+    <p><b>Trust the list, not the confidence.</b> Every study behind those claims is named in <a href="Crosswalk-ReadingRoom.html">the Reading Room</a>.</p>
+    <p class="scoreline" id="scorecard"></p>
+    <button id="replay">REMATCH — chase the perfect round</button>
+  </div>
+
+  <footer>
+    The Crosswalk · the witness game · runs on your device · no account, no tracking
+    <span class="honest">One honest note: every bug here was seeded on purpose and sits in the same place every load — a fair, repeatable game. Real bugs do not announce themselves, which is why the ledger habit applies to every tool, not just the suspicious ones.</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  function money(n){ return "$" + n.toFixed(2); }
+
+  // Three walls, three edge classes. Every promised/tool pair is pure and seeded — no randomness anywhere.
+  var LEVELS = [
+    { claim:"\"Done. Your discount tool works.\"",
+      promise:"The promise: orders of <b>$50 or more</b> get <b>10% off</b>. Under $50, full price.",
+      min:1, max:200, seam:50, quicks:[20,35,80,120], ticks:[1,50,100,150,200],
+      promised:function(a){ return a >= 50 ? a * 0.9 : a; },
+      tool:function(a){ return a > 50 ? a * 0.9 : a; },
+      fmt:function(v){ return money(v); },
+      opening:"Somewhere along this line, the tool breaks that promise.",
+      openingNext:"Aim an order, then SEND.",
+      hint:function(st){
+        if (st.inBand(48,52) && !st.hitSeam) return { t:"So close — both sides of $50 hold. The seam is the <b>flip itself</b>, where the rule changes from full price to discount.", n:"Aim at exactly $50." };
+        if (st.distinct >= 2) return { t:"Couples cleanly — the middle is easy ground. A promise breaks where it <b>changes its mind</b>: at $50 it flips from full price to 10% off.", n:"Aim at the flip." };
+        return null;
+      },
+      catchline:function(a,p,g){ return "You aimed at " + money(a) + ". The promise says " + money(p) + "; the tool charged " + money(g) + "."; },
+      confession:"<div class=\"diff\"><div class=\"spec\">The spec said: &nbsp;\"fifty dollars <b>or more</b>\"</div><div class=\"code\">The code said: &nbsp;\"<b>more than</b> fifty dollars\"</div></div><p><b>One word off, one dollar wrong.</b> Real bugs look like this — almost the promise, wrong exactly at the seam. This one would have quietly overcharged every $50 customer forever.</p>" },
+
+    { claim:"\"Done. Your shipping calculator works.\"",
+      promise:"The promise: orders of <b>$30 or more</b> ship free. Under $30, shipping adds <b>$5</b>. An <b>empty cart ($0)</b> owes nothing.",
+      min:0, max:200, seam:0, quicks:[10,29,31,60], ticks:[0,50,100,150,200],
+      promised:function(a){ return a === 0 ? 0 : (a >= 30 ? a : a + 5); },
+      tool:function(a){ return a >= 30 ? a : a + 5; },
+      fmt:function(v){ return money(v); },
+      opening:"New wall, new seam — and this promise has more than one special place.",
+      openingNext:"Read it slowly, then aim.",
+      hint:function(st){
+        if (st.inBand(28,32) && !st.hitSeam) return { t:"The $30 line holds — both sides couple. That is not the seam. Seams also hide <b>where nothing lives</b>.", n:"Aim at the empty cart: $0." };
+        if (st.distinct >= 2) return { t:"Coupling cleanly so far. Where does this promise treat orders <b>differently</b>? It names more than one special case.", n:"Probe where the rules differ." };
+        return null;
+      },
+      catchline:function(a,p,g){ return "An empty cart. The promise says " + money(p) + "; the tool charged " + money(g) + " — a fee on nothing."; },
+      confession:"<div class=\"diff\"><div class=\"spec\">The spec said: &nbsp;\"an empty cart ($0) <b>owes nothing</b>\"</div><div class=\"code\">The code said: &nbsp;\"under $30 <b>adds $5</b>\" — and $0 is under $30</div></div><p><b>Not wrong math — a case nobody wrote.</b> Zero, empty, blank, missing: the quietest inputs break the most tools, because the writer was picturing a full cart when they wrote the rule.</p>" },
+
+    { claim:"\"Done. Your gift card loader works.\"",
+      promise:"The promise: load <b>$10 to $500</b> onto a gift card — accepted exactly as sent. Under $10 or over $500: <b>rejected</b>.",
+      min:1, max:600, seam:500, quicks:[5,250,499,550], ticks:[1,150,300,450,600],
+      promised:function(a){ return (a >= 10 && a <= 500) ? a : -1; },
+      tool:function(a){ return (a >= 10 && a < 500) ? a : -1; },
+      fmt:function(v){ return v < 0 ? "rejected" : money(v); },
+      opening:"Last wall. This promise has a floor and a ceiling — and you know what limits are.",
+      openingNext:"Aim for the ends.",
+      hint:function(st){
+        if (st.inBand(498,502) && !st.hitSeam) return { t:"Just under the ceiling loads; just over rejects — both as promised. The ceiling <b>itself</b> is left. Is $500 \"up to $500\", or \"over $500\"?", n:"Aim at exactly $500." };
+        if (st.inBand(3,12) && !st.hitSeam) return { t:"The floor holds — under $10 rejects, just as promised. Every range has <b>two ends</b>.", n:"Try the other end." };
+        if (st.distinct >= 2) return { t:"The middle is easy ground. This promise has <b>two ends</b>, and bugs love limits.", n:"Head for the ends of the range." };
+        return null;
+      },
+      catchline:function(a,p,g){ return "You aimed at " + money(a) + ". The promise says load <b>" + money(p) + "</b>; the tool said <b>rejected</b>."; },
+      confession:"<div class=\"diff\"><div class=\"spec\">The spec said: &nbsp;\"from $10 <b>to $500</b>\" — the ceiling included</div><div class=\"code\">The code said: &nbsp;\"<b>less than</b> $500\" — the ceiling excluded</div></div><p><b>Every range has two ends.</b> Same one-word bug, third costume: a threshold, a zero, a ceiling. That is the whole family — and now you know where to aim first, forever.</p>" }
+  ];
+
+  var S = { level: 0, amount: null, probes: 0, found: [false, false, false],
+            parScores: [null, null, null], probedAmts: {}, animating: false };
+
+  function grade(n){ return n === 1 ? "perfect read" : (n <= 3 ? "sharp" : "the long way"); }
+
+  var el = function(id){ return document.getElementById(id); };
+  var cv = el("arena"), ctx = cv.getContext("2d");
+  var sayEl = el("say"), ledgerEl = el("ledger");
+  var W = cv.width, H = cv.height;
+  var mL = 46, mR = 24, axisY = 198, wallY = 82;
+
+  function L(){ return LEVELS[S.level]; }
+  function xFor(a){ var lv = L(); return mL + (a - lv.min) / (lv.max - lv.min) * (W - mL - mR); }
+  function aFor(px){ var lv = L(); return lv.min + (px - mL) / (W - mL - mR) * (lv.max - lv.min); }
+
+  // ---- drawing -------------------------------------------------------------
+  function roundRect(x, y, w, h, r){ r = Math.min(r, w / 2, h / 2); ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+  function draw(probe){
+    var lv = L();
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(115,158,130,0.18)"; ctx.lineWidth = 1;
+    for (var gx = mL; gx <= W - mR + 1; gx += (W - mL - mR) / 8){ ctx.beginPath(); ctx.moveTo(gx, wallY - 18); ctx.lineTo(gx, axisY); ctx.stroke(); }
+
+    ctx.strokeStyle = "#739e82"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(mL, axisY); ctx.lineTo(W - mR, axisY); ctx.stroke();
+    ctx.fillStyle = "#d3decf"; ctx.font = "11px ui-monospace, Menlo, Consolas, monospace"; ctx.textAlign = "center";
+    lv.ticks.forEach(function(a){
+      var x = xFor(a);
+      ctx.strokeStyle = "#739e82"; ctx.beginPath(); ctx.moveTo(x, axisY); ctx.lineTo(x, axisY + 5); ctx.stroke();
+      ctx.fillText("$" + a, x, axisY + 18);
+    });
+
+    var x0 = xFor(lv.min), x1 = xFor(lv.max);
+    var linkW = 15, y = wallY;
+    for (var lx = x0; lx < x1 - 2; lx += linkW){
+      var gap = S.found[S.level] && Math.abs(lx + linkW / 2 - xFor(lv.seam)) < linkW;
+      ctx.strokeStyle = gap ? "#ff9d80" : "#e3c258"; ctx.lineWidth = 3;
+      ctx.fillStyle = "rgba(227,194,88,0.14)";
+      var rw = Math.min(linkW - 3, x1 - lx - 2);
+      roundRect(lx, y - 7, rw, 14, 5);
+      if (gap){ ctx.stroke(); } else { ctx.fill(); ctx.stroke(); }
+    }
+    ctx.fillStyle = "#e3c258"; ctx.font = "11px ui-monospace, Menlo, Consolas, monospace"; ctx.textAlign = "left";
+    ctx.fillText("the line: “it works”", x0, wallY - 16);
+    if (S.found[S.level]){
+      ctx.fillStyle = "#ff9d80"; ctx.textAlign = "center";
+      // keep the seam tag inside the canvas even at the extreme ends
+      var sx = Math.max(x0 + 24, Math.min(x1 - 24, xFor(lv.seam)));
+      ctx.fillText("↑ SEAM", sx, wallY + 26);
+    }
+
+    if (S.amount !== null){
+      var ax = xFor(S.amount);
+      ctx.strokeStyle = "rgba(143,224,165,0.7)"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(ax, axisY); ctx.lineTo(ax, wallY + 8); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "#8fe0a5"; ctx.textAlign = "center"; ctx.font = "12px ui-monospace, Menlo, Consolas, monospace";
+      ctx.fillText(money(S.amount), ax, axisY - 6);
+    }
+
+    if (probe){
+      ctx.beginPath(); ctx.arc(probe.x, probe.y, 7, 0, Math.PI * 2);
+      ctx.fillStyle = probe.pierce ? "#ff9d80" : "#8fe0a5"; ctx.fill();
+      if (probe.burst){
+        ctx.strokeStyle = "#ff9d80"; ctx.lineWidth = 2;
+        for (var i = 0; i < 6; i++){ var an = i / 6 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(probe.x, probe.y); ctx.lineTo(probe.x + Math.cos(an) * 16, probe.y + Math.sin(an) * 16); ctx.stroke(); }
+      }
+    }
+  }
+
+  // ---- game logic ----------------------------------------------------------
+  function say(text, nextStep, hit){
+    sayEl.innerHTML = text + (nextStep ? "<span class=\"next\">→ " + nextStep + "</span>" : "");
+    sayEl.className = "say" + (hit ? " hit" : "");
+  }
+
+  function refreshBugs(){
+    var bs = document.querySelectorAll("#levels button");
+    for (var i = 0; i < bs.length; i++){
+      var n = +bs[i].getAttribute("data-level");
+      bs[i].setAttribute("aria-pressed", n === S.level ? "true" : "false");
+      bs[i].disabled = !(n === 0 || S.found[n - 1] || S.found[n]);
+      bs[i].className = S.found[n] ? "caught" : "";
+      bs[i].textContent = "Bug " + (n + 1) + (S.found[n] ? " ✓·" + S.parScores[n] : "");
+    }
+  }
+
+  function loadLevel(n){
+    S.level = n; S.amount = null; S.probes = 0; S.probedAmts = {};
+    var lv = L();
+    el("claimmsg").textContent = lv.claim;
+    el("ptext").innerHTML = lv.promise;
+    var amtEl = el("amt"); amtEl.min = lv.min; amtEl.max = lv.max; amtEl.value = "";
+    amtEl.placeholder = "$" + lv.min + " – $" + lv.max;
+    var q = el("quicks"); q.innerHTML = "";
+    lv.quicks.forEach(function(a){
+      var b = document.createElement("button");
+      b.textContent = "$" + a; b.setAttribute("data-amt", a);
+      q.appendChild(b);
+    });
+    ledgerEl.innerHTML = ""; el("emptycap").style.display = "";
+    el("confession").className = "confession";
+    el("send").disabled = true;
+    say(lv.opening, lv.openingNext, false);
+    refreshBugs();
+    draw(null);
+  }
+
+  function computeResult(a){
+    var lv = L();
+    var p = lv.promised(a), g = lv.tool(a);
+    var match = (p < 0 || g < 0) ? (p === g) : Math.abs(p - g) < 0.005;
+    return { level: S.level, amount: a, promised: p, tool: g, match: match };
+  }
+
+  function coach(a){
+    var lv = L();
+    var st = {
+      distinct: Object.keys(S.probedAmts).length,
+      hitSeam: !!S.probedAmts[String(lv.seam)],
+      inBand: function(lo, hi){
+        for (var k in S.probedAmts){ var v = parseFloat(k); if (v >= lo && v <= hi && v !== lv.seam) return true; }
+        return false;
+      }
+    };
+    if (S.probes === 1){
+      say("<b>Rejected — bounced.</b> At " + money(a) + " the tool couples to its promise (" + lv.fmt(lv.promised(a)) + "), so the line holds. One sound spot proves nothing.",
+          "Aim somewhere the promise might change its mind.");
+      return;
+    }
+    var h = lv.hint(st);
+    if (h) say(h.t, h.n);
+    else say("Held — rejected. The list is keeping score either way.", "Keep aiming for the special places.");
+  }
+
+  function recordResult(r){
+    var lv = L();
+    S.probes++;
+    S.probedAmts[String(r.amount)] = true;
+
+    var row = document.createElement("tr");
+    row.innerHTML = "<td>" + S.probes + "</td><td>" + money(r.amount) + "</td><td>" + lv.fmt(r.promised) + "</td><td><b>" + lv.fmt(r.tool) + "</b></td>" +
+      "<td class=\"" + (r.match ? "ok" : "broken") + "\">" + (r.match ? "✓ held (rejected)" : "✗ THROUGH (caught)") + "</td>";
+    ledgerEl.insertBefore(row, ledgerEl.firstChild);
+    el("emptycap").style.display = "none";
+
+    if (!r.match && !S.found[S.level]){
+      S.found[S.level] = true;
+      S.parScores[S.level] = S.probes;
+      var solved = S.found.filter(Boolean).length;
+      say("<b>THROUGH — the line broke, bug " + (S.level + 1) + " of 3 caught in " + S.probes + " probe" + (S.probes > 1 ? "s" : "") + " — " + grade(S.probes) + ".</b> " + lv.catchline(r.amount, r.promised, r.tool) + " They <b>decouple</b> right here — one breach beats a thousand bounces.",
+          "Open the box below.", true);
+      el("confhead").textContent = "The box, opened — bug " + (S.level + 1) + " of 3";
+      el("confbody").innerHTML = lv.confession;
+      el("confession").className = "confession show";
+      el("nextbug").style.display = (solved === 3) ? "none" : "";
+      refreshBugs();
+      if (solved === 3){
+        var total = S.parScores[0] + S.parScores[1] + S.parScores[2];
+        el("scorecard").innerHTML = "Your round: <b>" + S.parScores.join(" · ") + "</b> — " + total + " probes for 3 walls. Par is 3." +
+          (total === 3 ? " <b>A perfect round: three reads, three catches.</b>"
+                       : " Anything above par means the middle got probed. The rematch button below resets the walls — the seams do not move, but your reads get faster.");
+        el("payoff").className = "payoff show";
+      }
+    } else if (r.match){
+      coach(r.amount);
+    }
+  }
+
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function launch(a){
+    var r = computeResult(a);
+    if (reduce){ recordResult(r); draw(null); return; }
+    S.animating = true; el("send").disabled = true;
+    var x = xFor(a), start = null, APPROACH = 420, TAIL = 360;
+    function ease(p){ return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
+    function frame(ts){
+      if (start === null) start = ts;
+      var t = ts - start;
+      if (t <= APPROACH){
+        draw({ x: x, y: axisY + (wallY - axisY) * ease(t / APPROACH) });
+        requestAnimationFrame(frame);
+      } else if (t <= APPROACH + TAIL){
+        var p = (t - APPROACH) / TAIL;
+        if (r.match){ draw({ x: x, y: wallY + (axisY - wallY) * ease(p) }); }
+        else { draw({ x: x, y: wallY - (wallY - 12) * ease(p), pierce: true, burst: p > 0.15 }); }
+        requestAnimationFrame(frame);
+      } else {
+        S.animating = false; el("send").disabled = (S.amount === null);
+        recordResult(r); draw(null);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function setAim(a){
+    var lv = L();
+    if (a === null || isNaN(a)) return;
+    a = Math.round(a * 100) / 100;
+    if (a < lv.min || a > lv.max){ say("This tool takes <b>$" + lv.min + " to $" + lv.max + "</b>.", "Aim inside the range."); return; }
+    S.amount = a; el("amt").value = a; el("send").disabled = S.animating;
+    draw(null);
+  }
+
+  el("quicks").addEventListener("click", function(e){ var b = e.target.closest("button"); if (b) setAim(parseFloat(b.getAttribute("data-amt"))); });
+  el("amt").addEventListener("input", function(){ var v = parseFloat(this.value); if (!isNaN(v)){ setAim(v); } });
+  el("amt").addEventListener("keydown", function(e){ if (e.key === "Enter" && !el("send").disabled) el("send").click(); });
+  el("send").addEventListener("click", function(){ if (S.amount === null || S.animating) return; launch(S.amount); });
+  cv.addEventListener("click", function(e){
+    var lv = L();
+    var rect = cv.getBoundingClientRect();
+    var px = (e.clientX - rect.left) * (W / rect.width);
+    setAim(Math.max(lv.min, Math.min(lv.max, Math.round(aFor(px)))));
+  });
+  el("levels").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b || b.disabled) return;
+    loadLevel(+b.getAttribute("data-level"));
+  });
+  el("nextbug").addEventListener("click", function(){
+    var nxt = S.found.indexOf(false);
+    if (nxt >= 0) loadLevel(nxt);
+  });
+  el("replay").addEventListener("click", function(){
+    S.found = [false, false, false]; S.parScores = [null, null, null];
+    el("payoff").className = "payoff";
+    loadLevel(0);
+  });
+
+  // Fixture API — sandboxes on this site are calibration fixtures as well as lessons.
+  // Harnesses (tests, agents) drive the same logic humans use:
+  //   WITNESS.level(n)  -> load wall n (0-2); agents may jump locks, humans earn them
+  //   WITNESS.aim(50)   -> set the aim
+  //   WITNESS.probe(50) -> {level, amount, promised, tool, match}; synchronous, writes the ledger row (no animation)
+  //   WITNESS.state()   -> {level, amount, probes, found:[bool,bool,bool]}
+  // Determinism guarantee: no randomness anywhere; every seam sits in the same place on every load.
+  window.WITNESS = {
+    level: function(n){ if (n >= 0 && n < LEVELS.length) loadLevel(n); return this.state(); },
+    aim: function(a){ setAim(a); return this.state(); },
+    probe: function(a){ setAim(a); if (S.amount === null) return null; var r = computeResult(S.amount); recordResult(r); draw(null); return r; },
+    state: function(){ return { level: S.level, amount: S.amount, probes: S.probes, found: S.found.slice() }; }
+  };
+
+  loadLevel(0);
+})();
+</script>
+</body>
+</html>

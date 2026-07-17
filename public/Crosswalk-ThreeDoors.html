@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Three Doors — The Crosswalk</title>
+<style>
+  /* Crosswalk sandbox 02. Hardened forest/bronze tokens (>=3:1 non-text, >=4.5:1 text). Single-theme by design. */
+  :root{
+    --bg:#16301f; --panel:#2c4a38; --panel2:#24402f; --line:#739e82;
+    --txt:#fafcf7; --dim:#d3decf; --gold:#e3c258;
+    --mint:#8fe0a5; --coral:#ff9d80; --neutral:#a8bcae;
+    --mono:ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  html{background:var(--bg);}
+  body{
+    background:var(--bg); color:var(--txt); margin:0; padding:18px 14px 60px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15px; font-weight:450; line-height:1.6;
+  }
+  .wrap{max-width:760px; margin:0 auto;}
+  .eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:600;}
+  h1{font-size:28px; color:var(--gold); margin:6px 0 4px; font-weight:700;}
+  .intro{color:var(--dim); margin:0 0 6px; max-width:56ch;}
+  .intro b{color:var(--txt);}
+  .scope{font-size:12.5px; color:var(--dim); font-family:var(--mono); margin:0 0 16px;}
+
+  /* Sliders */
+  .panelbox{background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:14px 16px 16px;}
+  .ctl{margin-top:12px;}
+  .ctl:first-child{margin-top:0;}
+  .ctl label{display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:14px;}
+  .ctl label b{font-family:var(--mono); color:var(--gold); font-size:15px; white-space:nowrap;}
+  input[type=range]{width:100%; margin:8px 0 0; accent-color:#e3c258; height:28px;}
+  input[type=range]:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+  .trustrow{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;}
+  .trustrow button{
+    font-family:var(--mono); font-size:13px; color:var(--txt); background:var(--panel);
+    border:1.5px solid var(--line); border-radius:6px; min-height:40px; padding:7px 12px; cursor:pointer;
+  }
+  .trustrow button[aria-pressed="true"]{background:var(--gold); color:var(--bg); border-color:var(--gold); font-weight:700;}
+  .trustrow button:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+
+  /* Sentence register */
+  .say{
+    margin-top:14px; background:var(--panel); border-left:3px solid var(--gold); border-radius:0 8px 8px 0;
+    padding:12px 14px; font-size:15px; min-height:3em;
+  }
+  .say b{color:var(--gold);}
+
+  /* Doors */
+  .doors{display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:14px; margin-top:16px;}
+  .doorcard{background:var(--panel2); border:1.5px solid var(--line); border-radius:8px; padding:14px; display:flex; flex-direction:column; gap:10px;}
+  .doorcard.s-open{border-color:var(--mint);}
+  .doorcard.s-narrow{border-color:var(--gold);}
+  .doorcard.s-closed{border-color:var(--line);}
+  .doorhead{display:flex; justify-content:space-between; align-items:center; gap:8px;}
+  .doorhead h2{margin:0; font-size:16px; color:var(--txt);}
+  .state{font-family:var(--mono); font-size:11px; letter-spacing:.1em; padding:3px 9px; border-radius:20px; border:1.5px solid; font-weight:700;}
+  .s-open .state{color:var(--mint); border-color:var(--mint);}
+  .s-narrow .state{color:var(--gold); border-color:var(--gold);}
+  .s-closed .state{color:var(--coral); border-color:var(--coral);}
+  .doorpic{height:110px; display:flex; align-items:flex-end; justify-content:center; perspective:300px;}
+  .frame{width:64px; height:100px; border:2.5px solid var(--line); border-bottom:none; border-radius:32px 32px 0 0; position:relative; background:var(--bg); overflow:visible;}
+  .leaf{
+    position:absolute; inset:3px 3px 0 3px; border-radius:28px 28px 0 0;
+    background:var(--panel); border:1.5px solid var(--line);
+    transform-origin:left center; transition:transform .5s ease;
+  }
+  @media (prefers-reduced-motion: reduce){ .leaf{transition:none;} }
+  .s-open .leaf{transform:rotateY(54deg);}
+  .s-narrow .leaf{transform:rotateY(20deg);}
+  .s-closed .leaf{transform:rotateY(0);}
+  .s-open .frame{border-color:var(--mint);}
+  .s-narrow .frame{border-color:var(--gold);}
+  .doorwhy{font-size:13px; color:var(--dim); min-height:3.2em;}
+  .doorwhy b{color:var(--txt);}
+  .opener{font-family:var(--mono); font-size:12.5px; color:var(--gold); min-height:1.5em;}
+  .receipt{font-family:var(--mono); font-size:12.5px; color:var(--dim); border-top:1px solid var(--line); padding-top:8px; display:grid; gap:3px;}
+  .receipt div{display:flex; justify-content:space-between; gap:8px;}
+  .receipt span:last-child{color:var(--txt); font-variant-numeric:tabular-nums; text-align:right;}
+  .debt-low{color:var(--mint);} .debt-med{color:var(--gold);} .debt-high{color:var(--coral);}
+  .flagline{font-size:12px; color:var(--coral); font-family:var(--mono); min-height:1.4em;}
+
+  /* Assumptions */
+  details{margin-top:22px; background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:12px 16px;}
+  summary{cursor:pointer; font-family:var(--mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); font-weight:600;}
+  summary:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+  details .inner{margin-top:10px; font-size:13px; color:var(--dim);}
+  details h3{font-size:13px; color:var(--txt); margin:12px 0 4px;}
+  details ul{margin:4px 0; padding-left:20px;}
+  details li{margin:3px 0;}
+  details a{color:var(--mint);}
+  .est{font-family:var(--mono); font-size:10.5px; color:var(--coral); border:1px solid var(--coral); border-radius:3px; padding:0 5px; letter-spacing:.08em;}
+  .src{font-family:var(--mono); font-size:10.5px; color:var(--mint); border:1px solid var(--line); border-radius:3px; padding:0 5px; letter-spacing:.04em;}
+
+  footer{margin-top:30px; border-top:1px solid var(--line); padding-top:12px; color:var(--dim); font-size:11.5px; font-family:var(--mono);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">The Crosswalk · sandbox 02</div>
+  <h1>The Three Doors</h1>
+  <p class="intro">You need a small tool built. There are three doors: <b>learn</b> to build it, <b>direct</b> an AI, or <b>hire</b> a person. None of them is free. Set your real life below and watch what each door costs <b>you</b>.</p>
+  <p class="scope">Scope: one small personal tool (an automation, a tracker, a simple site). Bigger projects change every number.</p>
+
+  <div class="panelbox">
+    <div class="ctl">
+      <label for="hpw">Hours you can give each week <b id="hpwv">5 h/wk</b></label>
+      <input type="range" id="hpw" min="1" max="40" step="1" value="5">
+    </div>
+    <div class="ctl">
+      <label for="bud">Money you can spend <b id="budv">$0</b></label>
+      <input type="range" id="bud" min="0" max="5000" step="25" value="0">
+    </div>
+    <div class="ctl">
+      <label for="ddl">You need it working in <b id="ddlv">4 weeks</b></label>
+      <input type="range" id="ddl" min="1" max="26" step="1" value="4">
+    </div>
+    <div class="ctl">
+      <label id="trustlabel">Who gets hurt if it is wrong?</label>
+      <div class="trustrow" role="group" aria-labelledby="trustlabel">
+        <button data-trust="1" aria-pressed="true">just me</button>
+        <button data-trust="2" aria-pressed="false">my team</button>
+        <button data-trust="3" aria-pressed="false">money or safety</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="say" id="say" role="status" aria-live="polite"></div>
+  <button id="share" style="margin-top:10px; font-size:13px;">copy a link to these settings</button>
+
+  <div class="doors">
+    <div class="doorcard" id="d-learn">
+      <div class="doorhead"><h2>Learn</h2><span class="state">—</span></div>
+      <div class="doorpic" aria-hidden="true"><div class="frame"><div class="leaf"></div></div></div>
+      <div class="doorwhy"></div>
+      <div class="opener"></div>
+      <div class="receipt">
+        <div><span>your hours</span><span class="r-hours"></span></div>
+        <div><span>calendar</span><span class="r-weeks"></span></div>
+        <div><span>money</span><span class="r-cost"></span></div>
+        <div><span>verification debt</span><span class="debt-low">low — you can read what you built</span></div>
+      </div>
+      <div class="flagline"></div>
+    </div>
+    <div class="doorcard" id="d-direct">
+      <div class="doorhead"><h2>Direct an AI</h2><span class="state">—</span></div>
+      <div class="doorpic" aria-hidden="true"><div class="frame"><div class="leaf"></div></div></div>
+      <div class="doorwhy"></div>
+      <div class="opener"></div>
+      <div class="receipt">
+        <div><span>your hours</span><span class="r-hours"></span></div>
+        <div><span>calendar</span><span class="r-weeks"></span></div>
+        <div><span>money</span><span class="r-cost"></span></div>
+        <div><span>verification debt</span><span class="debt-high">high — you can't read it; test everything</span></div>
+      </div>
+      <div class="flagline"></div>
+    </div>
+    <div class="doorcard" id="d-hire">
+      <div class="doorhead"><h2>Hire</h2><span class="state">—</span></div>
+      <div class="doorpic" aria-hidden="true"><div class="frame"><div class="leaf"></div></div></div>
+      <div class="doorwhy"></div>
+      <div class="opener"></div>
+      <div class="receipt">
+        <div><span>your hours</span><span class="r-hours"></span></div>
+        <div><span>calendar</span><span class="r-weeks"></span></div>
+        <div><span>money</span><span class="r-cost"></span></div>
+        <div><span>verification debt</span><span class="debt-med">medium — you rent a witness; acceptance is still yours</span></div>
+      </div>
+      <div class="flagline"></div>
+    </div>
+  </div>
+
+  <details>
+    <summary>Every number, and where it comes from</summary>
+    <div class="inner">
+      <p>Verdicts use the <b>middle</b> of each range. Receipts show the full range. Ranges are honest spans, not precision. <span class="est">EST</span> marks our estimate where no fetched source exists yet; everything else carries a fetched source.</p>
+      <h3>Learn</h3>
+      <ul>
+        <li>Learning to basic competence: <b>100–250 hours</b> — CS50P is "ten weeks of material" <span class="src">cs50.harvard.edu/python</span>, at a beginner pace of 10–25 h/wk.</li>
+        <li>Building your first small tool after that: <b>10–40 hours</b> <span class="est">EST</span></li>
+        <li>Cost: <b>$0</b> — CS50x/CS50P audit is free; a certificate is optional <span class="src">edx.org/cs50</span></li>
+        <li>The skill compounds: this door is slowest once and fastest forever after.</li>
+      </ul>
+      <h3>Direct an AI</h3>
+      <ul>
+        <li>Your hours, including specifying and testing: <b>5–25</b> <span class="est">EST</span> — evidence says the speed is real on small new tools (freelancers were 55.8% faster on a small greenfield task, n=70 <span class="src">arxiv 2302.06590</span>) but reverses in big codebases (experienced devs 19% slower, n=16 <span class="src">metr.org</span>).</li>
+        <li>Cost: <b>$0–60</b> — free tiers exist; a typical paid month is ~$20 <span class="est">EST</span></li>
+        <li>The debt is verification: AI-assisted users wrote less secure code while feeling <b>more</b> confident (n=47 <span class="src">arxiv 2211.03622</span>); novices could not tell which 20–30% of suggestions were wrong (n=19 <span class="src">arxiv 2304.02491</span>); business users caught 0 of 10 planted flaws in AI work <span class="src">arxiv 2508.06484</span>. Tests are not optional at this door.</li>
+      </ul>
+      <h3>Hire</h3>
+      <ul>
+        <li>Cost: <b>$250–2,400</b> — 10–20 hours at published freelance bands of $25–120/hr; $10/hr beginners exist below this band <span class="src">upwork.com/resources/upwork-hourly-rates</span></li>
+        <li>Calendar: <b>1–4 weeks</b> for a small gig <span class="est">EST</span>; your own hours (specify + accept): <b>3–10</b> <span class="est">EST</span></li>
+      </ul>
+      <h3>Context that keeps this honest</h3>
+      <ul>
+        <li>No door measures your aptitude. Research on 778 CS courses found no "programming brain" (Patitsas et al. 2016). These doors price <b>time and money</b>, nothing else.</li>
+        <li>US job data splits: software developers projected +15%, computer programmers −6%, 2024–34 <span class="src">bls.gov/ooh</span>. "Coding jobs" as one thing is a myth.</li>
+        <li>One bootcamp charged $20,000 financed by income-share agreements a regulator ruled were loans <span class="src">consumerfinance.gov (BloomTech order, 2024)</span>. The Learn door here costs $0 on purpose.</li>
+        <li>Before any door: are you sure this needs new code at all? Sometimes a spreadsheet is the answer.</li>
+      </ul>
+    </div>
+  </details>
+
+  <footer>The Crosswalk · sandbox 02 · deterministic: same sliders, same verdicts, every time · runs on your device · no account, no tracking</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  // Frozen model v0.1 — all inference happened at authoring time; below is arithmetic only.
+  var M = {
+    learn:  { hours:[110,290], calWeeksFloor:0, cost:[0,0] },        // learn 100-250 + build 10-40
+    direct: { hours:[5,25],    calWeeksFloor:0.5, cost:[0,60] },
+    hire:   { hours:[3,10],    calWeeks:[1,4],  cost:[250,2400] }
+  };
+  function mid(r){ return (r[0]+r[1])/2; }
+  function fmtW(w){ if(w<1) return "<1 wk"; var v=Math.round(w*10)/10; return (v%1===0?v.toFixed(0):v.toFixed(1))+" wk"; }
+  function fmtWr(a,b){ return fmtW(a)+" – "+fmtW(b); }
+  function fmt$(n){ return "$"+Math.round(n).toLocaleString("en-US"); }
+
+  var S = { hpw:5, bud:0, ddl:4, trust:1 };
+
+  function weeksFor(door){
+    if(door==="hire"){
+      var lo=Math.max(M.hire.calWeeks[0], M.hire.hours[0]/S.hpw);
+      var hi=Math.max(M.hire.calWeeks[1], M.hire.hours[1]/S.hpw);
+      return [lo,hi];
+    }
+    var m=M[door];
+    return [Math.max(m.calWeeksFloor, m.hours[0]/S.hpw), Math.max(m.calWeeksFloor, m.hours[1]/S.hpw)];
+  }
+
+  // Verdict: OPEN if the MIDDLE of both ranges fits; NARROW if only the optimistic (low) end fits; else CLOSED.
+  function judge(door){
+    var w=weeksFor(door), c=M[door].cost;
+    var wm=mid(w), cm=mid(c);
+    var state, why="", opener="";
+    if(wm<=S.ddl && cm<=S.bud) state="open";
+    else if(w[0]<=S.ddl && c[0]<=S.bud) state="narrow";
+    else state="closed";
+
+    var needW=Math.ceil((state==="closed"? w[0] : wm) - S.ddl);
+    var needC=Math.ceil(((state==="closed"? c[0] : cm) - S.bud)/25)*25;
+    var opts=[];
+    if(needW>0) opts.push({k:"w",v:needW,txt:"+"+needW+" week"+(needW>1?"s":"")+" opens this door"});
+    if(needC>0) opts.push({k:"c",v:needC,txt:"+"+fmt$(needC)+" opens this door"});
+    if(state!=="open" && opts.length){ opts.sort(function(a,b){return (a.k==="c"?a.v/100:a.v) - (b.k==="c"?b.v/100:b.v);}); opener=opts[0].txt + (state==="narrow"?" fully":""); }
+
+    if(door==="learn"){
+      why = state==="open" ? "You have the time. This door is slowest once and fastest forever: at the end, <b>you can read what you built.</b>"
+          : state==="narrow" ? "Only fits if everything goes well. Learning has bad weeks; the middle of the range does not fit your deadline."
+          : "At "+S.hpw+" h/wk, learning takes about "+fmtWr(w[0],w[1])+" before your tool exists. The door is not locked to you — it is locked to <b>this deadline</b>.";
+    }
+    if(door==="direct"){
+      why = state==="open" ? "Fastest door for a small new tool — the evidence supports the speed. The price is invisible: <b>you must test everything it claims.</b>"
+          : state==="narrow" ? "You can enter on a free tier today. The full cost is small; the real price is testing what you get."
+          : "Even the fast door needs about "+fmtWr(w[0],w[1])+" of your time at "+S.hpw+" h/wk.";
+    }
+    if(door==="hire"){
+      why = state==="open" ? "Money buys a person who is accountable to you. You still accept the work: <b>define 'done' before you pay.</b>"
+          : state==="narrow" ? "Only the cheapest end of the market fits your budget — vet harder, define 'done' in writing."
+          : "A small gig runs about "+fmt$(M.hire.cost[0])+"–"+fmt$(M.hire.cost[1])+". Your budget does not reach the door yet.";
+    }
+
+    var flag="";
+    if(door==="direct" && S.trust===3 && state!=="closed"){ state="narrow"; opener=""; flag="not alone at this stake — AI-assisted work measured LESS secure while users felt MORE sure. Pair with an expert review."; }
+    else if(door==="direct" && S.trust===2 && state!=="closed"){ flag="your team relies on it: write real tests before anyone else does."; }
+    if(door==="learn" && S.trust===3 && state==="open"){ flag="strongest door at this stake: you become the witness."; }
+
+    return { state:state, why:why, opener:opener, flag:flag, w:w, c:M[door].cost };
+  }
+
+  function render(){
+    syncHash();
+    document.getElementById("hpwv").textContent = S.hpw+" h/wk";
+    document.getElementById("budv").textContent = fmt$(S.bud);
+    document.getElementById("ddlv").textContent = S.ddl+" week"+(S.ddl>1?"s":"");
+    var names={learn:"Learn",direct:"Direct an AI",hire:"Hire"};
+    var res={}, openDoors=[];
+    ["learn","direct","hire"].forEach(function(d){
+      var r=judge(d); res[d]=r;
+      var card=document.getElementById("d-"+d);
+      card.className="doorcard s-"+r.state;
+      card.querySelector(".state").textContent=r.state.toUpperCase();
+      card.querySelector(".doorwhy").innerHTML=r.why;
+      card.querySelector(".opener").textContent=r.opener;
+      card.querySelector(".r-hours").textContent=r.w?Math.round(M[d].hours[0])+" – "+Math.round(M[d].hours[1])+" h":"";
+      card.querySelector(".r-weeks").textContent=fmtWr(r.w[0],r.w[1]);
+      card.querySelector(".r-cost").textContent=(r.c[0]===r.c[1])?fmt$(r.c[0]):fmt$(r.c[0])+" – "+fmt$(r.c[1]);
+      card.querySelector(".flagline").textContent=r.flag;
+      if(r.state==="open") openDoors.push(names[d]);
+    });
+    var say;
+    if(openDoors.length===0){
+      var narrows=["learn","direct","hire"].filter(function(d){return res[d].state==="narrow";});
+      say = narrows.length
+        ? "No door is fully open, but <b>"+narrows.map(function(d){return names[d];}).join(" and ")+"</b> can be entered at the optimistic end. The openers on each card name the smallest change that helps."
+        : "Every door is closed at these settings. Look at the openers: each one names the <b>smallest change</b> that gets you in. Nothing here is about ability — only time and money.";
+    } else if(openDoors.length===1){
+      say = "With "+S.hpw+" h/wk, "+fmt$(S.bud)+", and "+S.ddl+" weeks: <b>"+openDoors[0]+"</b> is the one open door."
+          + (openDoors[0]==="Direct an AI" ? " It stays safe only if you <b>test what you get</b>." : "");
+    } else {
+      say = openDoors.length+" doors are open: <b>"+openDoors.join(", ")+"</b>. Now it is a real choice — the receipts show what each one truly costs, and the debt line shows who does the verifying.";
+    }
+    document.getElementById("say").innerHTML=say;
+  }
+
+  document.getElementById("hpw").addEventListener("input",function(){S.hpw=+this.value;render();});
+  document.getElementById("bud").addEventListener("input",function(){S.bud=+this.value;render();});
+  document.getElementById("ddl").addEventListener("input",function(){S.ddl=+this.value;render();});
+  document.querySelector(".trustrow").addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    S.trust=+b.getAttribute("data-trust");
+    var bs=this.querySelectorAll("button");
+    for(var i=0;i<bs.length;i++) bs[i].setAttribute("aria-pressed", bs[i]===b ? "true":"false");
+    render();
+  });
+  // Shareable receipts: the settings live in the URL. Same link, same sliders, same doors —
+  // deterministically reproducible for whoever opens it.
+  function syncHash(){
+    history.replaceState(null, "", "#hpw=" + S.hpw + "&bud=" + S.bud + "&ddl=" + S.ddl + "&trust=" + S.trust);
+  }
+  function restoreHash(){
+    if (!location.hash) return;
+    var vals = {};
+    location.hash.slice(1).split("&").forEach(function(pair){
+      var kv = pair.split("=");
+      var n = parseInt(kv[1], 10);
+      if (!isNaN(n)) vals[kv[0]] = n;
+    });
+    var clamp = function(v, lo, hi){ return Math.min(hi, Math.max(lo, v)); };
+    if (vals.hpw   !== undefined){ S.hpw   = clamp(vals.hpw, 1, 40);     document.getElementById("hpw").value = S.hpw; }
+    if (vals.bud   !== undefined){ S.bud   = clamp(vals.bud, 0, 5000);   document.getElementById("bud").value = S.bud; }
+    if (vals.ddl   !== undefined){ S.ddl   = clamp(vals.ddl, 1, 26);     document.getElementById("ddl").value = S.ddl; }
+    if (vals.trust !== undefined){ S.trust = clamp(vals.trust, 1, 3);
+      var bs = document.querySelectorAll(".trustrow button");
+      for (var i = 0; i < bs.length; i++) bs[i].setAttribute("aria-pressed", +bs[i].getAttribute("data-trust") === S.trust ? "true" : "false");
+    }
+  }
+  document.getElementById("share").addEventListener("click", function(){
+    var btn = this;
+    navigator.clipboard.writeText(location.href).then(function(){
+      btn.textContent = "✓ link copied — same sliders, same doors, for whoever opens it";
+      setTimeout(function(){ btn.textContent = "copy a link to these settings"; }, 2500);
+    }).catch(function(){
+      document.getElementById("say").innerHTML = "Copy this address from your browser bar to share these settings: <b>" + location.href + "</b>";
+    });
+  });
+
+  restoreHash();
+  render();
+  window.addEventListener("hashchange", function(){ restoreHash(); render(); });
+
+  // Fixture API — sandboxes on this site are calibration fixtures as well as lessons.
+  // Automated harnesses (tests, agents) drive the same ruleset humans use:
+  //   DOORS.set({hpw:5, bud:0, ddl:4, trust:1}) -> sets any subset of the sliders, re-renders, returns state()
+  //   DOORS.judge("learn"|"direct"|"hire")      -> {state, why, opener, flag, w, c} for the current sliders
+  //   DOORS.state()                              -> {hpw, bud, ddl, trust, verdicts:{learn, direct, hire}}
+  // Determinism guarantee: pure arithmetic over the frozen model; same sliders, same verdicts, always.
+  window.DOORS = {
+    set: function(o){
+      o = o || {};
+      if (o.hpw   !== undefined){ S.hpw  = +o.hpw;  document.getElementById("hpw").value = S.hpw; }
+      if (o.bud   !== undefined){ S.bud  = +o.bud;  document.getElementById("bud").value = S.bud; }
+      if (o.ddl   !== undefined){ S.ddl  = +o.ddl;  document.getElementById("ddl").value = S.ddl; }
+      if (o.trust !== undefined){
+        S.trust = +o.trust;
+        var bs = document.querySelectorAll(".trustrow button");
+        for (var i = 0; i < bs.length; i++) bs[i].setAttribute("aria-pressed", +bs[i].getAttribute("data-trust") === S.trust ? "true" : "false");
+      }
+      render();
+      return this.state();
+    },
+    judge: function(door){ return judge(door); },
+    state: function(){
+      return { hpw: S.hpw, bud: S.bud, ddl: S.ddl, trust: S.trust,
+               verdicts: { learn: judge("learn").state, direct: judge("direct").state, hire: judge("hire").state } };
+    }
+  };
+})();
+</script>
+</body>
+</html>

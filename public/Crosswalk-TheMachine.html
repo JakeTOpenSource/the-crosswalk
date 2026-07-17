@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Machine — The Crosswalk</title>
+<style>
+  /* Crosswalk sandbox 01, calibrated build (2026-07-13). Hardened forest/bronze tokens.
+     Two audiences by design: humans feel it; agents run it via window.MACHINE (fixture API). */
+  :root{
+    --bg:#16301f; --panel:#2c4a38; --panel2:#24402f; --line:#739e82;
+    --txt:#fafcf7; --dim:#d3decf; --gold:#e3c258;
+    --mint:#8fe0a5; --coral:#ff9d80; --neutral:#a8bcae;
+    --mono:ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  html{background:var(--bg);}
+  body{
+    background:var(--bg); color:var(--txt); margin:0; padding:18px 14px 60px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15.5px; font-weight:450; line-height:1.65;
+  }
+  .wrap{max-width:660px; margin:0 auto;}
+  .eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:600;}
+  h1{font-size:28px; color:var(--gold); margin:6px 0 6px; font-weight:700;}
+  .intro{color:var(--dim); margin:0 0 12px; max-width:58ch;}
+  .intro b{color:var(--txt);}
+  .whatis{color:var(--dim); font-size:14px; margin:0 0 4px; max-width:58ch;}
+  .whatis b{color:var(--txt);}
+
+  /* The coach — one voice that explains while it directs */
+  .say{
+    margin-top:14px; background:var(--panel); border-left:3px solid var(--gold); border-radius:0 8px 8px 0;
+    padding:12px 14px; font-size:15px; min-height:4em;
+  }
+  .say.broken{border-left-color:var(--coral);}
+  .say b{color:var(--gold);}
+  .say.broken b{color:var(--coral);}
+  .next{display:block; margin-top:8px; color:var(--mint); font-weight:600;}
+  .say.broken .next{color:var(--coral);}
+
+  /* Machine picture */
+  .stage{position:relative; height:118px; margin:12px 0 0;}
+  .box{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:170px; height:98px; background:var(--panel); border:2px solid var(--line); border-radius:10px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  }
+  .box .rulewin{font-family:var(--mono); font-size:22px; color:var(--gold); font-weight:700;}
+  .box .boxlabel{font-family:var(--mono); font-size:9.5px; letter-spacing:.12em; color:var(--dim); text-transform:uppercase;}
+  .box.dicey{border-color:var(--coral);}
+  .box.dicey .rulewin{color:var(--coral);}
+  .token{
+    position:absolute; top:50%; width:44px; height:44px; margin-top:-22px; border-radius:50%;
+    background:var(--bg); border:2px solid var(--mint); color:var(--txt);
+    font-family:var(--mono); font-size:16px; font-weight:700;
+    display:flex; align-items:center; justify-content:center;
+    left:-60px; opacity:0; transition:left .55s ease, opacity .3s ease, border-color .2s;
+  }
+  .token.out{border-color:var(--gold);}
+  @media (prefers-reduced-motion: reduce){ .token{transition:none;} }
+
+  /* Controls */
+  .panelbox{background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:14px 14px 16px; margin-top:12px;}
+  .ctl-label{font-size:14px; color:var(--dim); margin:12px 0 6px;}
+  .ctl-label:first-child{margin-top:0;}
+  .ctl-label b{color:var(--txt);}
+  .btnrow{display:flex; gap:8px; flex-wrap:wrap;}
+  button{
+    font-family:var(--mono); font-size:15px; color:var(--txt); background:var(--panel);
+    border:1.5px solid var(--line); border-radius:6px; min-width:44px; min-height:44px;
+    padding:8px 12px; cursor:pointer;
+  }
+  button:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+  button[aria-pressed="true"]{background:var(--gold); color:var(--bg); border-color:var(--gold); font-weight:700;}
+  button:disabled{opacity:.45; cursor:not-allowed;}
+  #feed{
+    background:var(--gold); color:var(--bg); font-weight:700; font-size:16px;
+    width:100%; margin-top:14px; padding:12px; letter-spacing:.06em;
+  }
+  #feed:disabled{background:var(--panel); color:var(--dim); border-color:var(--line);}
+  #fast{width:100%; margin-top:8px; font-size:14px;}
+  .hidden{display:none;}
+  .dicewrap{margin-top:14px;}
+  #dice[aria-pressed="true"]{background:var(--coral); border-color:var(--coral); color:var(--bg);}
+  .dicehint{font-size:13px; color:var(--dim); margin-top:6px; max-width:52ch;}
+
+  /* Score + ledger */
+  .scorebar{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; font-family:var(--mono); font-size:12px;}
+  .scorechip{border:1px solid var(--line); border-radius:20px; padding:4px 12px; color:var(--dim);}
+  .scorechip b{color:var(--txt);}
+  .ledgerbox{overflow-x:auto; margin-top:10px; border:1px solid var(--line); border-radius:8px;}
+  table{border-collapse:collapse; width:100%; font-family:var(--mono); font-size:13px;}
+  th,td{padding:7px 10px; text-align:left; border-bottom:1px solid var(--line); white-space:nowrap;}
+  thead th{color:var(--gold); font-size:11px; letter-spacing:.08em; text-transform:uppercase; border-bottom:1px solid var(--gold);}
+  tbody tr:last-child td{border-bottom:none;}
+  td.samemark{color:var(--mint);}
+  td.dicemark{color:var(--coral);}
+  .empty{color:var(--dim); padding:10px 12px; font-family:var(--mono); font-size:12.5px; caption-side:top; text-align:left;}
+
+  /* Payoff */
+  .payoff{
+    display:none; margin-top:20px; background:var(--panel); border:1.5px solid var(--gold);
+    border-radius:8px; padding:16px 18px;
+  }
+  .payoff.show{display:block;}
+  .payoff h2{margin:0 0 6px; font-size:16px; color:var(--gold);}
+  .payoff p{margin:0 0 10px; color:var(--dim); font-size:14.5px;}
+  .payoff p:last-child{margin:0;}
+  .payoff b{color:var(--txt);}
+  .word{font-family:var(--mono); color:var(--mint); font-weight:700;}
+
+  footer{margin-top:30px; border-top:1px solid var(--line); padding-top:12px; color:var(--dim); font-size:11.5px; font-family:var(--mono);}
+  footer .honest{display:block; margin-top:8px; font-size:12px; max-width:60ch;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">The Crosswalk · sandbox 01 · about 60 seconds</div>
+  <h1>The Machine</h1>
+  <p class="intro">Some machines keep a promise: put the same thing in, get the same thing out, <b>every single time</b> — like a snack machine, where B4 is always the same candy bar. Other machines roll dice you cannot see. <b>Computer code is the first kind. AI is closer to the second.</b> This page lets you feel the difference with your own hands, and you cannot break anything.</p>
+  <p class="whatis">The box below stands for any machine that takes something in and gives something back — a calculator, a recipe, a computer program. This one takes numbers. Its rule is printed on the front where you can read it: <b>+3</b>, meaning it adds 3 to whatever you put in. That is all a computer program is, by the way: a rule — usually a very large stack of rules — that a machine follows <b>exactly</b>.</p>
+
+  <div class="say" id="say" role="status" aria-live="polite">Your job is to find out whether this machine keeps its promise. Not by trusting me — by testing it yourself.<span class="next" id="next">→ Pick any number below, then press FEED THE MACHINE.</span></div>
+
+  <div class="stage" aria-hidden="true">
+    <div class="box" id="box">
+      <div class="rulewin" id="rulewin">+3</div>
+      <div class="boxlabel" id="boxlabel">the rule</div>
+    </div>
+    <div class="token" id="token">4</div>
+  </div>
+
+  <div class="panelbox">
+    <div class="ctl-label"><b>Pick a number</b> to put in:</div>
+    <div class="btnrow" id="inputs" role="group" aria-label="Pick a number to put in"></div>
+
+    <div id="guesswrap" class="hidden">
+      <div class="ctl-label"><b>Guess first</b> — what will come out? Guessing before you look is how you find out whether you actually understand the machine, or just think you do:</div>
+      <div class="btnrow" id="calls" role="group" aria-label="Guess what will come out"></div>
+    </div>
+
+    <button id="feed" disabled>FEED THE MACHINE</button>
+    <button id="fast" class="hidden">&#9193; Feed it 4 more times, fast</button>
+
+    <div class="dicewrap hidden" id="dicewrap">
+      <button id="dice" aria-pressed="false">&#127922; Turn on the hidden dice</button>
+      <div class="dicehint">The rule stays printed on the box, unchanged. But inside, the machine will also roll dice you cannot see and mix them into every answer. You will only know what changed by testing.</div>
+    </div>
+  </div>
+
+  <div class="scorebar">
+    <span class="scorechip">feeds: <b id="nfeeds">0</b></span>
+    <span class="scorechip">guesses right: <b id="score">0 of 0</b></span>
+  </div>
+
+  <div class="ledgerbox">
+    <table>
+      <caption class="empty" id="emptycap">Every feed gets written down here, automatically. This list is your evidence — it has no feelings and takes no sides.</caption>
+      <thead>
+        <tr><th scope="col">#</th><th scope="col">went in</th><th scope="col">rule</th><th scope="col">came out</th><th scope="col">your guess</th><th scope="col">notes</th></tr>
+      </thead>
+      <tbody id="ledger"></tbody>
+    </table>
+  </div>
+
+  <div class="payoff" id="payoff">
+    <h2>What you just proved, in plain words</h2>
+    <p>The first machine was <span class="word">deterministic</span>: same in, same out, every time. That word matters because real computer code is deterministic — a program is a stack of written rules, and the computer follows them exactly, billions of times, without ever improvising. When code seems to act random, the truth is that some rule you have not read yet is deciding.</p>
+    <p>The second machine had hidden dice, and it beat your guesses — not because you got worse, but because <b>prediction was impossible</b>. An AI is closer to this machine: powerful, but you cannot read its rule, and even its makers cannot fully read it. Notice what you did, though. Two machines that look identical from the outside, and you told them apart in about a minute — with nothing but repeated feeds and a written list.</p>
+    <p>That method has a name: <b>testing</b>. It is how a person who cannot read code can still hold code accountable — including code an AI wrote for them. Feed the thing. Write down what happens. <b>Trust the list, not the feeling.</b> Every tool on this site is built to be the first kind of machine, and the ledger you just kept is the skill everything else here trains.</p>
+  </div>
+
+  <footer>
+    The Crosswalk · sandbox 01 · runs on your device · no account, no tracking
+    <span class="honest">One honest note: this page cannot roll real dice — a hidden counter picks every roll ahead of time, so the "random" half of this demo is actually the first kind of machine wearing a costume. That is exactly the point: when you cannot see the rule, you cannot tell random from planned. All you can do is test.</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  // One rule, on purpose: the lesson is the promise, not the arithmetic.
+  var RULE = { label: "+3", verb: "added 3", fn: function(x){ return x + 3; } };
+  // Deterministic "dice": seeded counter, fixed seed, advances one step per dicey feed.
+  // Seed chosen so the first rolls VARY (-2,+1,+1,+2) — honest dice, teaching-ordered.
+  var lcgState = 20260714;
+  function lcg(){ lcgState = (lcgState * 1103515245 + 12345) % 2147483648; return lcgState / 2147483648; }
+  function roll(){ var faces = [-2, -1, 1, 2]; return faces[Math.floor(lcg() * 4) % 4]; }
+
+  var S = { dice: false, input: null, call: null,
+            feeds: 0, detFeeds: 0, diceFeeds: 0, callsRight: 0, callsTotal: 0,
+            streakKey: null, streak: 0, lastOutForKey: {}, variedForKey: {},
+            earnedDice: false, running: false };
+
+  var el = function(id){ return document.getElementById(id); };
+  var inputsEl = el("inputs"), callsEl = el("calls"),
+      feedBtn = el("feed"), fastBtn = el("fast"), diceBtn = el("dice"), sayEl = el("say"),
+      ledgerEl = el("ledger"), boxEl = el("box"), rulewinEl = el("rulewin"),
+      tokenEl = el("token"), payoffEl = el("payoff");
+
+  for (var i = 1; i <= 9; i++) {
+    var b = document.createElement("button");
+    b.textContent = i; b.setAttribute("data-in", i); b.setAttribute("aria-pressed", "false");
+    inputsEl.appendChild(b);
+  }
+
+  function setPressed(group, target){
+    var btns = group.querySelectorAll("button");
+    for (var j = 0; j < btns.length; j++) btns[j].setAttribute("aria-pressed", btns[j] === target ? "true" : "false");
+  }
+  function show(id){ el(id).classList.remove("hidden"); }
+
+  function refreshCalls(){
+    callsEl.innerHTML = "";
+    if (S.input === null) return;
+    var base = RULE.fn(S.input);
+    var cands = [base, base + 2, base - 2];
+    var rot = S.feeds % 3;                       // deterministic shuffle: rotate by feed count
+    cands = cands.slice(rot).concat(cands.slice(0, rot));
+    for (var k = 0; k < 3; k++) {
+      var cb = document.createElement("button");
+      cb.textContent = cands[k]; cb.setAttribute("data-call", cands[k]); cb.setAttribute("aria-pressed", "false");
+      callsEl.appendChild(cb);
+    }
+    S.call = null;
+  }
+
+  function say(text, nextStep, broken){
+    sayEl.innerHTML = text + (nextStep ? "<span class=\"next\">→ " + nextStep + "</span>" : "");
+    sayEl.className = "say" + (broken ? " broken" : "");
+  }
+
+  inputsEl.addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    S.input = parseInt(b.getAttribute("data-in"), 10);
+    setPressed(inputsEl, b); refreshCalls();
+    feedBtn.disabled = false;
+  });
+  callsEl.addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    S.call = parseInt(b.getAttribute("data-call"), 10);
+    setPressed(callsEl, b);
+  });
+  diceBtn.addEventListener("click", function(){
+    S.dice = !S.dice;
+    diceBtn.setAttribute("aria-pressed", String(S.dice));
+    diceBtn.innerHTML = "🎲 Hidden dice: " + (S.dice ? "ON — tap to turn off" : "OFF — tap to turn on");
+    boxEl.className = "box" + (S.dice ? " dicey" : "");
+    el("boxlabel").textContent = S.dice ? "rule + hidden dice" : "the rule";
+    rulewinEl.textContent = RULE.label + (S.dice ? " ±?" : "");
+    S.streak = 0; S.streakKey = null;
+    say(S.dice
+      ? "The dice are in. Look at the box: the printed rule has not changed. From the outside, nothing looks different. Plenty of real systems are like this — an AI answering your question, for one. There <b>is</b> a rule in there somewhere; you just cannot read it from where you stand."
+      : "The dice are out. The machine is back to being only its printed rule — back to keeping its promise.",
+      S.dice ? "Feed it the same number you used before, and guess first." : "Feed it and see for yourself.", S.dice);
+  });
+
+  function animate(inVal, outVal, done){
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) { done(); return; }
+    tokenEl.textContent = inVal; tokenEl.className = "token";
+    tokenEl.style.left = "-60px"; tokenEl.style.opacity = "0";
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      tokenEl.style.opacity = "1"; tokenEl.style.left = "calc(50% - 120px)";
+      setTimeout(function(){
+        tokenEl.style.opacity = "0";
+        setTimeout(function(){
+          tokenEl.textContent = outVal; tokenEl.className = "token out";
+          tokenEl.style.left = "calc(50% + 80px)"; tokenEl.style.opacity = "1";
+          setTimeout(function(){ tokenEl.style.opacity = "0"; done(); }, 650);
+        }, 200);
+      }, 620);
+    }); });
+  }
+
+  function coachAfterFeed(out, base, key){
+    if (!S.dice) {
+      if (S.feeds === 1) {
+        show("guesswrap"); refreshCalls();
+        say("In went <b>" + S.input + "</b>, the rule " + RULE.verb + ", and out came <b>" + out + "</b>. But one answer proves nothing — a broken clock is right twice a day. The only way to know whether a machine keeps its promise is to ask it the <b>same question again</b> and compare.",
+            "Feed it the same number — or let the fast button do it for you. Guess first if you like.");
+        show("fast");
+      } else if (S.streak >= 3) {
+        if (!S.earnedDice) {
+          S.earnedDice = true; show("dicewrap");
+          say("<b>" + S.streak + " feeds, " + S.streak + " identical answers.</b> Now you know something true about this machine, and you did not have to trust anyone — you have a record. You could bet money on the next answer and win, every time, forever.",
+              "Ready for the other kind of machine? Turn on the <b>hidden dice</b> below.");
+        } else {
+          say("Same in, same out — <b>" + S.streak + " times in a row</b>. The promise holds, and your ledger proves it.",
+              S.diceFeeds > 0 ? "Turn the hidden dice back on whenever you want to compare." : "Turn on the hidden dice below when you are ready to compare.");
+        }
+      } else if (S.streak === 2) {
+        say("Same number in, same answer out — twice now. Every repeat that matches makes the promise stronger. That is what the list below is really doing: <b>stacking up evidence</b>, one row at a time.",
+            "One more time. Three matching answers is real proof.");
+      } else {
+        say("In went <b>" + S.input + "</b>, rule " + RULE.label + ", out came <b>" + out + "</b>.",
+            "Feed the <b>same</b> number a few times in a row — repeats are where the proof lives.");
+      }
+    } else {
+      if (S.streak >= 2 && S.variedForKey[key]) {
+        say("<b>" + S.input + "</b> went in " + S.streak + " times and the answers will not hold still. Your evidence now says: <b>no promise</b>. Notice you never needed to see inside the machine to learn this — the list told you. That is exactly what testing is for.",
+            "Guess anyway. Feel how it misses — that miss is the lesson.", true);
+      } else if (S.streak >= 2) {
+        say("Same answer, twice in a row — with dice, that can happen. But a match under hidden dice proves far less than a match under a printed rule: <b>luck imitates law in small samples</b>.",
+            "Keep feeding the same number. The list will sort luck from law.", true);
+      } else {
+        say("Out came <b>" + out + "</b>. The printed rule alone says <b>" + base + "</b>. So the part you could read told the truth — and something you could not read moved the answer anyway. <b>That gap is the whole problem.</b>",
+            "Feed the same number again and watch what the gap does next.", true);
+      }
+    }
+    if (S.detFeeds >= 3 && S.diceFeeds >= 2) payoffEl.className = "payoff show";
+  }
+
+  // fast=true skips animation and runs synchronously (also the path automated harnesses use).
+  function doFeed(fast){
+    if (S.input === null || S.running) return;
+    var base = RULE.fn(S.input);
+    var out = S.dice ? base + roll() : base;
+    var key = S.input + "|" + S.dice;
+    var calledIt = null;
+    if (S.call !== null) { S.callsTotal++; calledIt = (S.call === out); if (calledIt) S.callsRight++; S.call = null; }
+
+    S.feeds++; if (S.dice) S.diceFeeds++; else S.detFeeds++;
+
+    var note = "";
+    if (S.streakKey === key) {
+      S.streak++;
+      if (!S.dice) note = "same again ✓";
+      else if (S.lastOutForKey[key] !== out) { note = "different!"; S.variedForKey[key] = true; }
+      else note = "same — but luck?";
+    } else { S.streakKey = key; S.streak = 1; }
+    S.lastOutForKey[key] = out;
+
+    var row = document.createElement("tr");
+    row.innerHTML = "<td>" + S.feeds + "</td><td>" + S.input + "</td><td>" +
+      RULE.label + (S.dice ? " 🎲" : "") + "</td><td><b>" + out + "</b></td><td>" +
+      (calledIt === null ? "—" : (calledIt ? "✓ right" : "✗ missed")) + "</td>" +
+      "<td class=\"" + (S.dice ? "dicemark" : (note ? "samemark" : "")) + "\">" + note + "</td>";
+    ledgerEl.insertBefore(row, ledgerEl.firstChild);
+    el("emptycap").style.display = "none";
+    el("nfeeds").textContent = S.feeds;
+    el("score").textContent = S.callsRight + " of " + S.callsTotal;
+
+    if (fast) { coachAfterFeed(out, base, key); return; }
+    S.running = true; feedBtn.disabled = true; fastBtn.disabled = true;
+    animate(S.input, out, function(){
+      coachAfterFeed(out, base, key);
+      S.running = false; feedBtn.disabled = false; fastBtn.disabled = false;
+    });
+  }
+
+  feedBtn.addEventListener("click", function(){ doFeed(false); });
+  fastBtn.addEventListener("click", function(){
+    if (S.input === null || S.running) return;
+    S.running = true; feedBtn.disabled = true; fastBtn.disabled = true;
+    var n = 0;
+    (function step(){
+      S.running = false; doFeed(true); S.running = true;   // doFeed(true) is synchronous
+      n++;
+      if (n < 4) setTimeout(step, 170);                     // stagger so the ledger visibly stacks
+      else { S.running = false; feedBtn.disabled = false; fastBtn.disabled = false; }
+    })();
+  });
+
+  // Fixture API — sandboxes on this site are calibration fixtures as well as lessons.
+  // Automated harnesses (tests, agents) drive the page through the same logic humans use:
+  //   MACHINE.feed(4)        -> one synchronous feed of input 4 (no animation)
+  //   MACHINE.dice(true)     -> set hidden-dice mode
+  //   MACHINE.state()        -> {feeds, detFeeds, diceFeeds, streak, dice, lastOut}
+  // Determinism guarantee: fixed seed 20260714; a fresh page load always yields the same journey.
+  window.MACHINE = {
+    feed: function(n){
+      if (n >= 1 && n <= 9) {
+        S.input = n;
+        var bs = inputsEl.querySelectorAll("button");
+        for (var j = 0; j < bs.length; j++) if (+bs[j].getAttribute("data-in") === n) setPressed(inputsEl, bs[j]);
+        feedBtn.disabled = false;
+      }
+      doFeed(true);
+      return this.state();
+    },
+    dice: function(on){
+      if (!!on !== S.dice) diceBtn.click();
+      return this.state();
+    },
+    state: function(){
+      return { feeds: S.feeds, detFeeds: S.detFeeds, diceFeeds: S.diceFeeds,
+               streak: S.streak, dice: S.dice, lastOut: S.lastOutForKey[S.streakKey] };
+    }
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Reading Room — The Crosswalk</title>
+<style>
+  /* Crosswalk Reading Room (2026-07-14). Hardened forest/bronze tokens. Static page: no listeners, no API needed. */
+  :root{
+    --bg:#16301f; --panel:#2c4a38; --panel2:#24402f; --line:#739e82;
+    --txt:#fafcf7; --dim:#d3decf; --gold:#e3c258;
+    --mint:#8fe0a5; --coral:#ff9d80; --neutral:#a8bcae;
+    --mono:ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  html{background:var(--bg);}
+  body{
+    background:var(--bg); color:var(--txt); margin:0; padding:18px 14px 60px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15.5px; font-weight:450; line-height:1.65;
+  }
+  .wrap{max-width:680px; margin:0 auto;}
+  .eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:600;}
+  h1{font-size:28px; color:var(--gold); margin:6px 0 6px; font-weight:700;}
+  .intro{color:var(--dim); margin:0 0 10px; max-width:60ch;}
+  .intro b{color:var(--txt);}
+  .rule{
+    background:var(--panel2); border-left:3px solid var(--gold); border-radius:0 8px 8px 0;
+    padding:10px 14px; color:var(--dim); font-size:14px; margin:0 0 20px;
+  }
+  .rule b{color:var(--txt);}
+
+  h2{font-size:16px; color:var(--gold); font-weight:700; margin:26px 0 4px;}
+  .qnote{font-size:13.5px; color:var(--dim); margin:0 0 10px; max-width:60ch;}
+  .qnote b{color:var(--txt);}
+
+  .study{background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:12px 15px; margin-top:10px;}
+  .study .finding{font-size:14.5px; color:var(--txt);}
+  .study .finding b{color:var(--gold);}
+  .study .pop{font-family:var(--mono); font-size:12px; color:var(--neutral); margin-top:6px;}
+  .study .credit{font-size:12.5px; color:var(--dim); margin-top:4px;}
+  .study .credit a{color:var(--mint);}
+  .study.anchor{border-color:var(--mint);}
+  .anchor-tag{font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:var(--bg); background:var(--mint); border-radius:3px; padding:1px 6px; font-weight:700; vertical-align:2px;}
+
+  .quarantine{margin-top:26px; background:var(--panel2); border:1.5px solid var(--coral); border-radius:8px; padding:14px 16px;}
+  .quarantine h2{color:var(--coral); margin:0 0 4px; font-size:15px;}
+  .quarantine p{font-size:13.5px; color:var(--dim); margin:0 0 8px;}
+  .quarantine ul{margin:0; padding-left:20px; font-size:13px; color:var(--dim);}
+  .quarantine li{margin:4px 0;}
+  .quarantine a{color:var(--coral);}
+  .quarantine b{color:var(--txt);}
+
+  .backrow{margin-top:24px; border:1px solid var(--line); border-radius:8px; padding:12px 16px; background:var(--panel2); font-size:13.5px; color:var(--dim);}
+  .backrow a{color:var(--mint); font-weight:600;}
+
+  footer{margin-top:30px; border-top:1px solid var(--line); padding-top:12px; color:var(--dim); font-size:11.5px; font-family:var(--mono);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">The Crosswalk · the reading room</div>
+  <h1>The people this site stands on</h1>
+  <p class="intro">Every number on this site traces back to someone's real work — researchers who ran the studies, regulators who dug out the internal figures, teachers who watched students succeed and quit. This page names them and links to them, organized by the <b>question their work answers</b>. If this site helps you, they are a large part of why.</p>
+  <div class="rule">How to read any study, here or anywhere: <b>the population is part of the finding.</b> A result about 16 expert developers is not a result about you. A result about freelancers on a two-hour task is not a result about big real projects. Every entry below names who was studied, so you can judge how far it travels. Every link was opened before it was listed; the two entries marked <span class="anchor-tag">CHECKED TWICE</span> were verified by two independent readers.</div>
+
+  <h2>"Is there a coding brain — am I the type?"</h2>
+  <p class="qnote">No. The famous "you have it or you don't" story fails its own data.</p>
+  <div class="study">
+    <div class="finding">Across <b>18 years of grade records, only ~5.8% of course grade distributions were bimodal</b> — the two-humps "naturals vs. everyone else" pattern mostly is not there.</div>
+    <div class="pop">778 university CS course grade distributions</div>
+    <div class="credit">Patitsas, Berlin, Craig &amp; Easterbrook — ICER 2016 / CACM 2020 · <a href="https://dl.acm.org/doi/10.1145/2960310.2960312">dl.acm.org</a></div>
+  </div>
+  <div class="study">
+    <div class="finding"><b>Self-efficacy — the belief you can do it, built from early experiences — predicts who persists</b>, more than measured ability. Which means early failures that feel like verdicts do the real damage.</div>
+    <div class="pop">introductory programming students, longitudinal measurement</div>
+    <div class="credit">Lishinski, Yadav, Good &amp; Enbody — ICER 2016 · <a href="https://dl.acm.org/doi/10.1145/2960310.2960329">dl.acm.org</a></div>
+  </div>
+
+  <h2>"How hard is starting, honestly?"</h2>
+  <p class="qnote">There is a real base rate of struggle, and it is not about which language you pick.</p>
+  <div class="study">
+    <div class="finding">Worldwide, intro programming pass rates run about <b>72%</b> — roughly a <b>1-in-4 base rate of struggle</b>, across every language and teaching style measured. A base rate, not a verdict on any person.</div>
+    <div class="pop">multi-institution worldwide review of CS1 pass rates</div>
+    <div class="credit">Bennedsen &amp; Caspersen — ACM Inroads 2019 · <a href="https://dl.acm.org/doi/10.1145/3324888">dl.acm.org</a></div>
+  </div>
+  <div class="study">
+    <div class="finding">Genuinely free, university-grade starting points exist: Harvard's CS50 courses publish their size honestly — <b>"ten weeks of material"</b> (Python), <b>"seven weeks"</b> (SQL) — and audit tracks cost nothing. Our learn-time ranges anchor to these.</div>
+    <div class="pop">open-enrollment online courses, self-paced</div>
+    <div class="credit">Harvard CS50 (Malan et al.) · <a href="https://cs50.harvard.edu/python/">cs50.harvard.edu/python</a> · <a href="https://cs50.harvard.edu/sql/">/sql</a> · <a href="https://www.edx.org/cs50">edx.org/cs50</a></div>
+  </div>
+
+  <h2>"Can I catch an AI's mistakes just by being careful?"</h2>
+  <p class="qnote">No — and this is the most important honest answer on this page. Care is not a method. Testing is a method.</p>
+  <div class="study">
+    <div class="finding">Business professionals reviewing AI-generated analysis <b>missed critical planted flaws even when explicitly warned to check</b> — 0 of 10 caught some of them. Clearer formatting helped only marginally.</div>
+    <div class="pop">n=10 + 18 marketing/sales/business professionals, no programming background</div>
+    <div class="credit">Virk &amp; Liu — IEEE VL/HCC 2025 · <a href="https://arxiv.org/abs/2508.06484">arxiv.org/abs/2508.06484</a></div>
+  </div>
+  <div class="study">
+    <div class="finding">People writing code with an AI assistant produced <b>less secure code while feeling more confident about it</b> than people working alone. The confidence gap is the trap.</div>
+    <div class="pop">n=47, mostly students, five security-relevant tasks, 2022-era assistant</div>
+    <div class="credit">Perry, Srivastava, Kumar &amp; Boneh — ACM CCS 2023 · <a href="https://arxiv.org/abs/2211.03622">arxiv.org/abs/2211.03622</a></div>
+  </div>
+  <div class="study">
+    <div class="finding">AI suggestions were right about <b>70–80%</b> of the time on intro problems — and novices <b>could not tell which 20–30% were wrong</b>. Most accepted suggestions and then deleted them untouched.</div>
+    <div class="pop">n=19 first-year university students, first Copilot exposure</div>
+    <div class="credit">Prather et al. — ACM TOCHI 2024 · <a href="https://arxiv.org/abs/2304.02491">arxiv.org/abs/2304.02491</a></div>
+  </div>
+
+  <h2>"Does AI make people faster — or slower?"</h2>
+  <p class="qnote">Both. The populations explain the contradiction, which is why we show them side by side. Anyone quoting one number without the other is selling something.</p>
+  <div class="study">
+    <div class="finding">Freelancers with an AI assistant finished a small greenfield task <b>55.8% faster</b> (95% CI 21–89%).</div>
+    <div class="pop">n=70 freelance developers, one ~2-hour HTTP-server task, pass/fail tests</div>
+    <div class="credit">Peng, Kalliamvakou, Cihon &amp; Demirer — 2023 · <a href="https://arxiv.org/abs/2302.06590">arxiv.org/abs/2302.06590</a></div>
+  </div>
+  <div class="study">
+    <div class="finding">Experienced open-source developers using AI on their own large repos were <b>19% slower — while believing they were ~20% faster</b>. Even the feeling of speed needs a witness.</div>
+    <div class="pop">n=16 expert maintainers, 246 real issues, repos they knew deeply</div>
+    <div class="credit">METR — July 2025 · <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">metr.org</a></div>
+  </div>
+
+  <h2>"Does directing an AI get easier with practice?"</h2>
+  <p class="qnote">Yes — measurably. Directing is a skill with a learning curve, not a trick.</p>
+  <div class="study anchor">
+    <div class="finding">Users with longer tenure have <b>~10% higher conversation success rates</b> (4–5 points with controls). Coding is the single largest use of the platform at <b>35% of conversations</b>. <span class="anchor-tag">CHECKED TWICE</span></div>
+    <div class="pop">large-scale platform usage analysis, Claude.ai conversations</div>
+    <div class="credit">Anthropic Economic Index: Learning Curves — March 2026 · <a href="https://www.anthropic.com/research/economic-index-march-2026-report">anthropic.com</a></div>
+  </div>
+  <div class="study">
+    <div class="finding">Novices using an interactive, scaffolded AI got better results — and <b>kept the improved prompting skill afterward</b>, even back on a plain model. The scaffolding taught something durable.</div>
+    <div class="pop">novice programmers, controlled comparison</div>
+    <div class="credit">Yeh, Tran, Gao, Yu, Fong &amp; Chen — SIGCSE TS 2025 · <a href="https://sigcse2025.sigcse.org/details/sigcse-ts-2025-Papers/38/Bridging-Novice-Programmers-and-LLMs-with-Interactivity">sigcse2025.sigcse.org</a></div>
+  </div>
+  <div class="study">
+    <div class="finding">Kids learning Python with an AI code generator completed more and scored higher — <b>without harming their later ability to code manually</b>. Used well, the help did not hollow out the learning.</div>
+    <div class="pop">n=69 novices aged 10–17, 45 scaffolded tasks, randomized</div>
+    <div class="credit">Kazemitabaar et al. — CHI 2023 · <a href="https://arxiv.org/abs/2302.07427">arxiv.org/abs/2302.07427</a></div>
+  </div>
+
+  <h2>"So should I just delegate everything to the AI?"</h2>
+  <p class="qnote">The evidence says: stay in the loop. The winning pattern is iterative, with you checking as you go.</p>
+  <div class="study">
+    <div class="finding">Iterative back-and-forth use has <b>overtaken full delegation</b> — 52% vs 45% of conversations. The field is voting with its workflow.</div>
+    <div class="pop">large-scale platform usage analysis</div>
+    <div class="credit">Anthropic Economic Index: Cadences — June 2026 · <a href="https://www.anthropic.com/research/economic-index-june-2026-report">anthropic.com</a></div>
+  </div>
+  <div class="study">
+    <div class="finding">A survey of <b>1,000+ papers</b> maps five distinct ways to direct an AI that codes — and finds that trusting outcomes <b>without managing process and context produces productivity losses</b>.</div>
+    <div class="pop">literature survey</div>
+    <div class="credit">Ge et al. — 2025 (rev. Dec 2025) · <a href="https://arxiv.org/abs/2510.12399">arxiv.org/abs/2510.12399</a></div>
+  </div>
+  <div class="study">
+    <div class="finding">Watching people vibe-code for hours: the expertise does not disappear, it <b>moves</b> — to managing context, judging quality fast, and knowing when to step in by hand. They named it "material disengagement." We call the same job witnessing.</div>
+    <div class="pop">8+ hours of recorded vibe-coding sessions</div>
+    <div class="credit">Sarkar &amp; Drosos (Microsoft Research) — PPIG 2025 · <a href="https://arxiv.org/abs/2506.23253">arxiv.org/abs/2506.23253</a></div>
+  </div>
+  <div class="study anchor">
+    <div class="finding"><b>90% of professionals now use AI</b> (+14 points in a year) — while only <b>24% highly trust its output, and 30% trust it little or not at all</b>. An entire industry ships on low trust. Verification is not a beginner topic; it is the job. <span class="anchor-tag">CHECKED TWICE</span></div>
+    <div class="pop">annual industry survey of software professionals</div>
+    <div class="credit">DORA: State of AI-assisted Software Development — Sept 2025 · <a href="https://blog.google/innovation-and-ai/technology/developers-tools/dora-report-2025/">blog.google</a> · <a href="https://dora.dev/dora-report-2025/">dora.dev</a></div>
+  </div>
+  <div class="study">
+    <div class="finding">For the record: "vibe coding" was coined in February 2025 — for <b>"throwaway weekend projects."</b> The original scope is worth remembering when someone sells it as a production strategy.</div>
+    <div class="pop">definitional origin (single public post, confirmed via near-primary source)</div>
+    <div class="credit">Andrej Karpathy — Feb 2, 2025 · <a href="https://en.wikipedia.org/wiki/Vibe_coding">en.wikipedia.org/wiki/Vibe_coding</a></div>
+  </div>
+
+  <h2>"What does the job market actually say?"</h2>
+  <p class="qnote">"Coding jobs" as one thing is a myth. The government tracks two different occupations going in opposite directions.</p>
+  <div class="study">
+    <div class="finding"><b>Software developers: projected +15%</b> (2024–34), median pay $133,080. <b>Computer programmers: projected −6%</b>, median $98,670. Same keyboard, different futures — always ask which one a claim is about.</div>
+    <div class="pop">US national employment projections and wage survey, May 2024 data</div>
+    <div class="credit">US Bureau of Labor Statistics, Occupational Outlook Handbook · <a href="https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm">bls.gov (developers)</a> · <a href="https://www.bls.gov/ooh/computer-and-information-technology/computer-programmers.htm">bls.gov (programmers)</a></div>
+  </div>
+
+  <h2>"Has anyone been caught lying to newcomers?"</h2>
+  <p class="qnote">Yes — by regulators, on the record. This is why every number on this site names its source and its population.</p>
+  <div class="study">
+    <div class="finding">A coding bootcamp <b>advertised 71–86% job placement while internal figures ran ~50%, as low as 30%</b>. Tuition was $20,000, financed by income-share agreements the regulator ruled were loans. The order banned the founder from student lending for ten years.</div>
+    <div class="pop">regulatory enforcement finding about one bootcamp (BloomTech / Lambda School)</div>
+    <div class="credit">Consumer Financial Protection Bureau — consent order, April 2024 · <a href="https://www.consumerfinance.gov/enforcement/actions/bloomtech-inc-and-austen-allred/">consumerfinance.gov</a></div>
+  </div>
+  <div class="study">
+    <div class="finding">The FTC put <b>70 for-profit schools on notice</b> that unsourced "in-demand career" and earnings claims are penalty-eligible.</div>
+    <div class="pop">US Federal Trade Commission notice, October 2021</div>
+    <div class="credit">Federal Trade Commission · <a href="https://www.ftc.gov/news-events/news/press-releases/2021/10/ftc-targets-false-claims-profit-colleges">ftc.gov</a></div>
+  </div>
+
+  <h2>"Who is building the teaching side well?"</h2>
+  <p class="qnote">The serious labs treat "does the AI teach well?" as something to measure, not assume — the same instinct this site is built on.</p>
+  <div class="study">
+    <div class="finding">Google DeepMind built <b>seven pedagogical benchmarks</b> to evaluate whether an AI tutor actually teaches rather than just answers — and tunes models against them.</div>
+    <div class="pop">~74-author technical report, evaluations by human educators (v4, Dec 2025)</div>
+    <div class="credit">Jurenka et al. (Google DeepMind), LearnLM · <a href="https://arxiv.org/abs/2407.12687">arxiv.org/abs/2407.12687</a></div>
+  </div>
+  <div class="study">
+    <div class="finding">Analysis of ~575,000 real student conversations: <b>CS students are 36.8% of academic AI use while being 5.4% of degrees</b>. Coding is the most AI-saturated subject there is — which is exactly why honest maps matter now.</div>
+    <div class="pop">~575k anonymized university-student conversations</div>
+    <div class="credit">Anthropic Education Report — April 2025 · <a href="https://www.anthropic.com/news/anthropic-education-report-how-university-students-use-claude">anthropic.com</a></div>
+  </div>
+  <div class="study">
+    <div class="finding">A large multi-institution group proposes a framework (equity, integrity, bias, provenance) for how institutions should handle AI in computing education — the policy-side version of the questions this site asks person-by-person.</div>
+    <div class="pop">multi-institution author group, preprint (venue unconfirmed — cited as arXiv only)</div>
+    <div class="credit">Mak et al. — Nov 2025 · <a href="https://arxiv.org/abs/2511.15768">arxiv.org/abs/2511.15768</a></div>
+  </div>
+
+  <div class="quarantine">
+    <h2>The quarantine shelf — found, not yet read</h2>
+    <p>These surfaced in our searches and look valuable, but <b>nobody on this side has actually read them yet</b> — one is a PDF our tools could not open. Their numbers do not appear anywhere on this site until someone reads the source. A citation you have not opened is a guess.</p>
+    <ul>
+      <li><b>LearnLM tutoring trial with Eedi</b> (reported Nov 2025) — impressive secondhand numbers; the <a href="https://storage.googleapis.com/deepmind-media/LearnLM/learnLM_nov25.pdf">PDF</a> would not parse. Read before citing.</li>
+      <li><b>"How Scientists Use Large Language Models to Program"</b> — CHI 2025 · <a href="https://arxiv.org/html/2502.17348v1">arxiv.org</a> — relevant to the hire-vs-direct question for technical non-programmers.</li>
+      <li><b>"The Widening Gap: Benefits and Harms of Generative AI for Novice Programmers"</b> — 2024 foundational work · <a href="https://arxiv.org/abs/2405.17739">arxiv.org</a></li>
+      <li><b>SIGCSE TS 2026 program</b> (Feb 2026) — new work landing now · <a href="https://sigcse2026.sigcse.org">sigcse2026.sigcse.org</a></li>
+    </ul>
+  </div>
+
+  <div class="backrow">
+    <b>Where these numbers live on this site:</b> the <a href="Crosswalk-Router.html">router</a> (do you need to code at all?), <a href="Crosswalk-ThreeDoors.html">The Three Doors</a> (who writes it, priced), the <a href="Crosswalk-Matrix.html">language map</a>, and two exhibits — <a href="Crosswalk-TheMachine.html">The Machine</a> and <a href="Crosswalk-WitnessGame.html">The Witness Game</a>.
+  </div>
+
+  <footer>The Crosswalk · the reading room · every link opened before listing · runs on your device · no account, no tracking</footer>
+</div>
+</body>
+</html>

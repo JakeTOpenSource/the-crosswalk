@@ -1,0 +1,7 @@
+# Cloudflare Pages config for The Crosswalk (the human site). Static — no build step.
+# Only public/ is served; stable/ and witness-suite/ stay in the repo but are NOT deployed
+# (the human branch never ships a horse). No secrets here — auth is your `wrangler login`
+# or the CLOUDFLARE_API_TOKEN env var, which you set and I never see.
+name = "the-crosswalk"
+pages_build_output_dir = "public"
+compatibility_date = "2026-07-16"

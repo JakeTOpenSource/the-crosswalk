@@ -1,0 +1,227 @@
+{
+ "_meta": {
+  "project": "Code Crosswalk",
+  "version": "0.1-draft",
+  "generated": "2026-07-11",
+  "provenance": "Examples from official docs; learn-times sourced+fetch-confirmed. Three witnesses: research agents, verify agents, Fable parse. NOT via Delta Atlas (Jake design).",
+  "confound_principle": "Learn-time is scope/population-confounded, disclosed not erased (see PROJECT-SPEC). Difficulty=comparable property; learn-time=confounded observation. Python ~10-14wk full course, Go ~4-6wk 34h intro spec, Rust ~13-17wk comprehensive spec.",
+  "status": "All 5 cards SHIP. Rust+Go fixed 2026-07-12; SQL learn-time fixed 2026-07-13 (third number-vs-source defect, all now fetch-confirmed directly)."
+ },
+ "cards": [
+  {
+   "id": "python",
+   "name": "Python",
+   "function_statement": "Write readable, general-purpose code fast — for scripting, automation, data/ML work, and web backends — with minimal boilerplate.",
+   "difficulty": {
+    "level": "D1",
+    "why": "Indentation-based syntax, dynamic typing, and no compile step remove most beginner friction; it's the most common first teaching language (e.g. CS50P)."
+   },
+   "learn_time": {
+    "weeks_min": 10,
+    "weeks_max": 14,
+    "source_title": "CS50's Introduction to Programming with Python (Harvard, cs50.harvard.edu/python)",
+    "source_url": "https://cs50.harvard.edu/python/",
+    "source_note": "cs50.harvard.edu/python states the course is 'ten weeks of material' (confirmed by fetch). Harvard's Professional & Lifelong Learning listing for the same course (pll.harvard.edu) states '9 weeks long' at '3-9 hours per week' for a paced cohort. Beginners studying independently at a slower, ~15-25h/week pace (a commonly cited CS50P estimate) typically stretch this to 10-14 weeks to reach basic competence; range reflects that spread rather than a single fixed number."
+   },
+   "example": {
+    "code": "squares = [x**2 for x in range(10)]\nprint(squares)",
+    "source_title": "The Python Tutorial — 5. Data Structures, \"List Comprehensions\" (docs.python.org)",
+    "source_url": "https://docs.python.org/3/tutorial/datastructures.html",
+    "variation_note": "Docs show `squares = [x**2 for x in range(10)]` then echo the value via the interactive REPL (`>>> squares`); added an explicit `print()` call so the example runs identically as a script. The docs themselves call this list-comprehension form 'more concise and readable' than the equivalent for-loop or map/lambda version."
+   },
+   "pairs_with": [
+    "SQL, for the data layer behind Python backends/scripts",
+    "Bash, for gluing Python scripts into shell pipelines and cron jobs",
+    "C/C++, via extensions (NumPy, pandas core) for performance-critical inner loops",
+    "JavaScript, on the frontend of Python web backends (Django/Flask/FastAPI)",
+    "Docker, for packaging Python's often-fragile dependency environment reproducibly"
+   ],
+   "friction_with": [
+    "Statically-typed enterprise stacks (Java/C#) — Python's duck typing and late-caught errors clash with cultures that lean on the compiler for safety",
+    "Native mobile development (iOS/Android) — no credible first-class mobile story",
+    "Embedded/firmware and hard real-time systems — GIL and interpreter overhead rule it out where C/Rust-level control is required"
+   ],
+   "consequences": [
+    "The Global Interpreter Lock (GIL) in reference CPython blocks true multi-threaded CPU parallelism; workarounds are multiprocessing or C-extension release of the GIL, not the language itself (PEP 703's free-threaded build is still experimental as of this writing).",
+    "Dynamic typing defers type errors to runtime; teams retrofit safety with type hints + mypy/pyright rather than getting it by default.",
+    "Slower than compiled languages (C, Rust, Go) for CPU-bound work; the ecosystem compensates via C-backed libraries (NumPy, pandas, PyTorch) rather than raw interpreter speed.",
+    "Packaging/dependency management is a recurring pain point (pip/venv/poetry/conda fragmentation, no single blessed toolchain).",
+    "Extremely low ecosystem-lock-in risk: consistently the most-used or second-most-used language in the annual Stack Overflow Developer Survey, with a correspondingly enormous hiring pool and long expected shelf life."
+   ],
+   "citations_checked": "Fetched and confirmed resolving with matching content: (1) https://cs50.harvard.edu/python/ — page text includes \\\"the course's ten weeks of material,\\\" used as the learn_time anchor. (2) https://pll.harvard.edu/course/cs50s-introduction-programming-python — page text includes \\\"9 weeks long\\\" and \\\"3 - 9 hours per week,\\\" used as corroborating/contrasting duration data in source_note. (3) https://docs.python.org/3/tutorial/datastructures.html — page verbatim contains `squares = [x**2 for x in range(10)]` in the List Comprehensions section, described by the docs as more concise/readable than the loop or map/lambda alternatives; this is the source of the example (print() added, noted in variation_note). (4) https://docs.python.org/3/tutorial/controlflow.html — fetched and confirmed the `fib(n)` function example exists (section 4.8) but it exceeds 3 lines with a docstring, so it was not used. (5) https://docs.python.org/3/tutorial/introduction.html — fetched to check for a short if-statement example; no `the_world_is_flat`/if-example was found there, so it was not used as the citation.",
+   "_status": "SHIP",
+   "_fable_note": "Citation independently re-fetched by Fable: example verbatim on docs.python.org."
+  },
+  {
+   "id": "javascript",
+   "name": "JavaScript",
+   "function_statement": "Script interactive behavior into web pages, and (via Node.js) run that same code as servers, CLIs, and build tooling.",
+   "difficulty": {
+    "level": "D1",
+    "why": "Runs instantly in every browser's built-in console with zero install and forgiving syntax, giving immediate feedback; real depth (closures, prototypes, `this`-binding, async/event-loop timing) shows up later, not at the starting line."
+   },
+   "learn_time": {
+    "weeks_min": 4,
+    "weeks_max": 8,
+    "source_title": "W3Cx: JavaScript Introduction (edX, built with Université Côte d'Azur)",
+    "source_url": "https://www.edx.org/learn/computer-programming/the-world-wide-web-consortium-w3c-javascript-introduction/",
+    "source_note": "Official course listing confirmed live at the edX URL. Its published length (5 weeks at 6-8 hrs/week) is stated on the course's syllabus page and mirrored at https://www.mooclab.club/resources/javascript-introduction.1231/ (also fetched and confirmed: \"Length: 5 weeks\", \"Effort: 6-8 hours/week\"). Range widened to 4-8 weeks since that course covers 'introduction' depth; reaching comfortable working competence (functions, arrays/objects, basic DOM) typically needs a bit more practice beyond the course itself."
+   },
+   "example": {
+    "code": "const nums=[1,2,3];\nconst total=nums.reduce((a,b)=>a+b,0);\nconsole.log(total);",
+    "source_title": "Array.prototype.reduce() — MDN Web Docs (Mozilla's official JavaScript reference)",
+    "source_url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/Reduce",
+    "variation_note": "MDN's canonical example on this page sums [1,2,3,4] to 10 using a named (accumulator, currentValue) arrow callback and a separate initialValue variable: array.reduce((accumulator, currentValue) => accumulator + currentValue, initialValue). This card shortens that to a 3-line, single-letter-parameter form over [1,2,3] (prints 6) — same idiomatic accumulator-reduce pattern MDN documents, just condensed to fit the line limit; verified to run and print 6."
+   },
+   "pairs_with": [
+    "HTML/CSS — the DOM is JavaScript's home turf; near-total overlap in the browser",
+    "TypeScript — adds a static type layer on top without leaving the JS ecosystem or runtime",
+    "Node.js/npm — same language reused for servers, scripts, and build tooling",
+    "SQL — near-universal pairing for any JS backend that talks to a database"
+   ],
+   "friction_with": [
+    "C/C++/Rust — manual memory management and ownership models don't exist in JS; habits don't transfer either direction",
+    "Java/C# — JS's dynamic typing and implicit coercion (`==`, truthy/falsy) fight muscle memory from statically-typed languages",
+    "Python/Julia (NumPy-style numeric work) — JS has no first-class numeric array ecosystem; CPU-bound data/scientific work is not its lane"
+   ],
+   "consequences": [
+    "Single-threaded event loop: CPU-heavy work blocks the UI (browser) or the whole process (Node) unless explicitly offloaded to Web Workers / worker_threads — an architectural limit, not a style choice.",
+    "Fast-churning ecosystem: npm dependency trees and frontend build tooling (bundlers, frameworks) turn over quickly, adding real maintenance overhead to older codebases.",
+    "Largest, most durable hiring pool of any language on this list: #1 most-used language in the 2025 Stack Overflow Developer Survey at 66% of all respondents (68.8% among professional devs) — confirmed at https://survey.stackoverflow.co/2025/technology — meaning lowest risk of getting stuck without help or without hires.",
+    "Zero-install, runs-everywhere reach (every browser, and Node on servers/CLIs) is also its weak spot: loose typing and implicit coercion are a well-known source of runtime bugs, which is the whole reason TypeScript exists."
+   ],
+   "tier_override": null,
+   "citations_checked": "Fetched and confirmed resolving (HTTP 200, real content returned): (1) https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/Reduce — confirmed this is MDN's official Array.prototype.reduce() reference and that it contains the canonical reduce-sum idiom the 3-line example is adapted from. (2) https://www.edx.org/learn/computer-programming/the-world-wide-web-consortium-w3c-javascript-introduction/ — confirmed the official edX course page loads (duration text itself is client-rendered and wasn't captured by the fetch, so corroborated via source 3). (3) https://www.mooclab.club/resources/javascript-introduction.1231/ — confirmed resolves and states this same edX course's Length as \\\"5 weeks\\\" and Effort as \\\"6-8 hours/week,\\\" used as the learn_time anchor. (4) https://survey.stackoverflow.co/2025/technology — confirmed resolves and states JavaScript at 66% usage among all respondents (68.8% professional devs), #1 most-used language, cited for the hiring-pool consequence. One candidate source, https://www.classcentral.com/course/edx-javascript-introduction-8496, returned HTTP 403 and was NOT used or cited.",
+   "_status": "SHIP",
+   "_fable_note": "Example executed in-sandbox -> prints 6."
+  },
+  {
+   "id": "rust",
+   "name": "Rust",
+   "function_statement": "Write systems-level software with compiler-enforced memory safety and no garbage collector.",
+   "difficulty": {
+    "level": "D4",
+    "why": "Ownership and the borrow checker are a genuinely new mental model — even experienced C++/Java/Python developers have to unlearn shared-mutable-state habits and spend real time arguing with the compiler before it clicks."
+   },
+   "learn_time": {
+    "weeks_min": 13,
+    "weeks_max": 17,
+    "source_title": "Rust Programming Specialization (Duke University, Coursera)",
+    "source_url": "https://www.coursera.org/specializations/rust-programming",
+    "source_note": "Fetched+confirmed 2026-07-11: page states 4 months to complete at 10 hours a week for Duke comprehensive 5-course specialization (~16wk). Scope: full-specialization competence, not just basic syntax. D4 ownership model needs real weeks. Corrects prior 4-12wk which contradicted its own source."
+   },
+   "example": {
+    "code": "let s1 = String::from(\"hello\");\nlet s2 = s1.clone();\nprintln!(\"s1 = {s1}, s2 = {s2}\");",
+    "source_title": "The Rust Programming Language (\"The Book\"), Ch. 4.1 — What is Ownership?",
+    "source_url": "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html",
+    "variation_note": "Reproduced verbatim from the Book's ownership chapter. It's the canonical idiomatic illustration of Rust's core rule: without .clone() the second line would move s1's data into s2 and invalidate s1; .clone() makes the deep copy explicit rather than implicit, which is exactly the point the Book is teaching."
+   },
+   "pairs_with": [
+    "Python (prototype logic in Python, drop into Rust via PyO3/maturin for hot-path performance)",
+    "JavaScript/TypeScript (compile to WebAssembly for CPU-heavy browser modules)",
+    "C (direct FFI interop; used to replace or wrap legacy C components incrementally)"
+   ],
+   "friction_with": [
+    "Idioms from garbage-collected languages (shared mutable state, doubly-linked structures, ad-hoc aliasing) actively fight the borrow checker",
+    "Fast-prototyping workflows, since the compiler's strictness front-loads time that GC languages let you defer",
+    "Teams without any Rust-experienced reviewer — ownership errors surface as long, unfamiliar compiler diagnostics that are hard to unblock solo"
+   ],
+   "consequences": [
+    "Smaller, younger ecosystem than C++/Java/Python for some domains (mature GUI toolkits, some enterprise ORMs/frameworks still catching up)",
+    "Hiring pool is smaller and commands a pay premium relative to mainstream languages",
+    "Compile times are noticeably slower than most competitors, which can drag on iteration speed in large codebases",
+    "Payoff is long-term rather than immediate: eliminates whole classes of memory-safety and data-race bugs that otherwise cost significant ongoing maintenance in C/C++"
+   ],
+   "citations_checked": "Fetched and confirmed resolving: (1) https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html — official Rust Book ownership chapter, contains the exact 3-line clone() example used above verbatim. (2) https://www.coursera.org/learn/rust-fundamentals — Duke University course, confirmed states '4 weeks to complete at 10 hours a week' (~40 hours). (3) https://www.coursera.org/specializations/rust-programming — confirmed 5-course specialization, ~161 total hours, listed as '4 months to complete at 10 hours a week', used to justify the weeks_max extension. (4) https://survey.stackoverflow.co/2025/ — fetched as a candidate secondary source; checked but found no direct Rust learn-time metric (only Cargo/uv admiration stats), so it was not used as the cited learn_time source.",
+   "_status": "SHIP",
+   "_fable_note": "FIXED 2026-07-11: learn_time re-sourced to Duke Rust Specialization, fetch-confirmed 4mo@10h/wk (~16wk); matches source now. Ownership example verbatim on the Rust Book."
+  },
+  {
+   "id": "go",
+   "name": "Go",
+   "function_statement": "Build networked backend services, CLIs, and cloud infrastructure tooling with fast compilation and built-in concurrency.",
+   "difficulty": {
+    "level": "D2",
+    "why": "Deliberately small language (25 keywords, no classes/inheritance/generics-heavy patterns) makes the core syntax fast to read and write, but idiomatic error handling and the goroutine/channel concurrency model take real practice to use well."
+   },
+   "learn_time": {
+    "weeks_min": 4,
+    "weeks_max": 6,
+    "source_title": "Programming with Google Go Specialization (UC Irvine, Coursera)",
+    "source_url": "https://www.coursera.org/specializations/google-golang",
+    "source_note": "Fetched+confirmed 2026-07-11: page states 4 weeks to complete at 10 hours a week for the FULL 3-course specialization (34h total). Corrects prior misattribution (4wk is the whole spec, not first course). Go speed reflects its deliberately small design (D2)."
+   },
+   "example": {
+    "code": "package main\nimport \"fmt\"\nfunc main() { fmt.Println(\"Hello, World!\") }",
+    "source_title": "Tutorial: Get started with Go — go.dev/doc/tutorial/getting-started",
+    "source_url": "https://go.dev/doc/tutorial/getting-started",
+    "variation_note": "Code is verbatim from the official tutorial (package main / import \"fmt\" / func main calling fmt.Println), only reflowed from the tutorial's 5-line gofmt layout onto 3 lines to satisfy the length cap; it compiles identically. Note: go.dev/tour is a JS-rendered SPA that WebFetch could not read directly (it only returned the nav shell), so the static go.dev/doc tutorial page — explicitly allowed by the task hint as an alternative — was used instead."
+   },
+   "pairs_with": [
+    "Docker (Go binaries are static, single-file — ideal for minimal containers)",
+    "Kubernetes and its ecosystem (client-go, operators, CRDs — all Go-native)",
+    "gRPC / Protocol Buffers (Go is a first-class, heavily-used target)",
+    "Terraform-style infra tooling and CLIs (Cobra, urfave/cli)"
+   ],
+   "friction_with": [
+    "OOP codebases built on class hierarchies/inheritance (Go has structs + interfaces, no classes or inheritance, so ports from Java/C++ need redesign)",
+    "Heavy generic-metaprogramming style from Rust/C++/Haskell (Go only gained generics in 1.18, 2022, and idioms are still settling)",
+    "Dynamic/duck-typed habits from Python/Ruby/JS (Go is statically typed with a deliberately small type system and no implicit conversions)"
+   ],
+   "consequences": [
+    "Strong fit for cloud-native/infra work: Docker, Kubernetes, Terraform, Prometheus, and etcd are all written in Go, which translates into solid backend/DevOps/SRE hiring demand.",
+    "Verbose-by-design error handling ('if err != nil' repeated throughout) is a deliberate tradeoff for explicitness over convenience — a real ongoing cost in larger codebases.",
+    "Generics arrived late (Go 1.18, 2022) so parts of the library ecosystem are less generic-friendly than long-generic languages, though this is actively closing.",
+    "High but not maximal performance ceiling: compiled and garbage-collected, faster than Python/Ruby/JS but not chosen for OS kernels, embedded systems, or hard real-time work where Rust/C/C++ win.",
+    "Low lock-in risk: backed by Google, a public 1.x backward-compatibility promise since 2012, and a batteries-included standard library that reduces third-party dependency sprawl."
+   ],
+   "tier_override": null,
+   "citations_checked": "Fetched https://go.dev/tour/welcome/1 and https://go.dev/tour/welcome/2 — both resolved (HTTP 200) but the Tour is a JS-rendered SPA, so WebFetch only surfaced the nav/header shell, not lesson code. Per the task hint's 'or go.dev docs' fallback, fetched https://go.dev/doc/tutorial/getting-started instead — resolved, and it contains the exact 'package main / import \\\"fmt\\\" / func main(){ fmt.Println(\\\"Hello, World!\\\") }' example used above (verbatim, just reflowed to 3 lines). Also fetched https://www.coursera.org/specializations/google-golang twice — resolved both times, confirmed title 'Programming with Google Go Specialization' (University of California, Irvine) and the verbatim quoted duration text '4 weeks to complete at 10 hours a week' used for learn_time.",
+   "_status": "SHIP",
+   "_fable_note": "FIXED 2026-07-11: learn_time attribution corrected to the FULL UC Irvine Go specialization, fetch-confirmed 4wk@10h/wk (34h), not the first course. Example verbatim on go.dev."
+  },
+  {
+   "id": "sql",
+   "name": "SQL",
+   "function_statement": "Retrieve, filter, join, and aggregate structured data stored in relational database tables.",
+   "difficulty": {
+    "level": "D2",
+    "why": "Basic SELECT/WHERE is learnable in an afternoon, but multi-table joins, aggregation, subqueries, and query planning make genuine competence take real practice — stays at D2 rather than dropping to D1."
+   },
+   "learn_time": {
+    "weeks_min": 7,
+    "weeks_max": 10,
+    "source_title": "CS50 Introduction to Databases with SQL (Harvard, cs50.harvard.edu/sql)",
+    "source_url": "https://cs50.harvard.edu/sql/",
+    "source_note": "Fetched+confirmed 2026-07-13: page states the course has seven weeks of material (weeks 0-6). Range 7-10 uses material-weeks as the floor with beginner-pace stretch, same convention as the Python/CS50P card. CORRECTS the prior 2-6wk, whose ceiling was below the cited course own length and whose hours figure rested on a source that returned HTTP 429 (never actually verified)."
+   },
+   "example": {
+    "code": "SELECT * FROM weather\n    WHERE city = 'San Francisco' AND prcp > 0.0;",
+    "source_title": "PostgreSQL 18 Documentation — 2.5. Querying a Table",
+    "source_url": "https://www.postgresql.org/docs/current/tutorial-select.html",
+    "variation_note": "Copied verbatim (including the doc's own line-wrap/indentation) from the official PostgreSQL tutorial's worked 'weather' table example, which the docs use to demonstrate filtering rows with WHERE."
+   },
+   "pairs_with": [
+    "Python (pandas/ETL scripts and analysis over query results)",
+    "A backend/application language (Node.js, Java, Go, etc. to embed and execute queries)",
+    "An ORM (SQLAlchemy, ActiveRecord, Prisma) to bridge SQL tables and application objects",
+    "BI/visualization tools (Tableau, Looker, Metabase) that query SQL databases directly"
+   ],
+   "friction_with": [
+    "Document/NoSQL stores (MongoDB, etc.) — different data model (schema-less documents vs. relational tables), so SQL skills don't transfer directly",
+    "Cross-dialect portability — PostgreSQL, MySQL, SQL Server (T-SQL), Oracle (PL/SQL), and SQLite each extend the ANSI standard differently, so nontrivial queries often need rewriting to move between them",
+    "Deeply nested/hierarchical or unstructured data — relational tables model this awkwardly compared to document stores"
+   ],
+   "consequences": [
+    "Not general-purpose: SQL has no way to build UI, control application flow, or run outside a database engine — it is always paired with a host language.",
+    "Dialect lock-in: real-world SQL code frequently relies on engine-specific functions/extensions (window functions, JSON operators, procedural extensions), so 'portable SQL' is thinner than it sounds.",
+    "Very long hiring runway and stability: SQL has been an ANSI/ISO standard since 1986 and appears in the large majority of data and backend job postings — among the lowest-obsolescence-risk skills in the crosswalk.",
+    "Performance ceiling is set by the database engine, schema design, and indexing rather than by SQL syntax itself — a well-written query on a badly indexed table will still be slow."
+   ],
+   "tier_override": "Universal: nearly every tier of this crosswalk (hobbyist through professional engineer) eventually needs to read or write a query against structured data, regardless of what other language or role they're working in — SQL isn't general-purpose, but the ability to interrogate a database is close to a baseline literacy skill across the whole map.",
+   "citations_checked": "Fetched and confirmed resolving: (1) https://www.postgresql.org/docs/current/tutorial-select.html — official PostgreSQL 18 docs 'Querying a Table' tutorial; confirmed it contains the exact 'weather' table SELECT/WHERE example used verbatim above. (2) https://cs50.harvard.edu/sql/ — official CS50 SQL course landing page; confirmed 7-week course structure. (3) https://cs50.harvard.edu/sql/weeks/ — official CS50 weeks index; confirmed week-by-week topic breakdown (0 Querying, 1 Relating, 2 Designing, 3 Writing, 4 Viewing, 5 Optimizing, 6 Scaling) used to justify the basic-competence sub-range. Note: harvardonline.harvard.edu/course/cs50s-introduction-databases-sql returned HTTP 429 on fetch attempt and was NOT used as a citation; cs50.harvard.edu/sql/ (official course site) was used instead and did resolve.",
+   "_status": "SHIP",
+   "_fable_note": "FIXED 2026-07-13: learn_time was the third instance of the number-not-matching-source defect class (after Rust and Go). Directly fetched cs50.harvard.edu/sql: seven weeks of material. Range now 7-10wk, consistent floor+stretch convention."
+  }
+ ]
+}

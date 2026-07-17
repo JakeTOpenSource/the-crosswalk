@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do You Need to Code? — The Crosswalk</title>
+<style>
+  /* Crosswalk router (Q0 + Q1), the front door (2026-07-13). Hardened forest/bronze tokens.
+     Two audiences by design: humans answer it; agents run it via window.ROUTER (fixture API). */
+  :root{
+    --bg:#16301f; --panel:#2c4a38; --panel2:#24402f; --line:#739e82;
+    --txt:#fafcf7; --dim:#d3decf; --gold:#e3c258;
+    --mint:#8fe0a5; --coral:#ff9d80; --neutral:#a8bcae;
+    --mono:ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  html{background:var(--bg);}
+  body{
+    background:var(--bg); color:var(--txt); margin:0; padding:18px 14px 60px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15.5px; font-weight:450; line-height:1.65;
+  }
+  .wrap{max-width:660px; margin:0 auto;}
+  .eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:600;}
+  h1{font-size:28px; color:var(--gold); margin:6px 0 6px; font-weight:700;}
+  .intro{color:var(--dim); margin:0 0 10px; max-width:58ch;}
+  .intro b{color:var(--txt);}
+  .exit{
+    background:var(--panel2); border-left:3px solid var(--mint); border-radius:0 8px 8px 0;
+    padding:10px 14px; color:var(--dim); font-size:14px; margin:0 0 16px; max-width:100%;
+  }
+  .exit b{color:var(--txt);}
+
+  h2{font-size:13px; font-family:var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--gold); font-weight:600; margin:22px 0 6px;}
+
+  /* Questions */
+  .q{background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin-top:10px;}
+  .q .qtitle{font-size:15px; color:var(--txt); font-weight:600;}
+  .q .qwhy{font-size:13px; color:var(--dim); margin:2px 0 8px;}
+  .btnrow{display:flex; gap:8px; flex-wrap:wrap;}
+  button{
+    font-family:var(--mono); font-size:13.5px; color:var(--txt); background:var(--panel);
+    border:1.5px solid var(--line); border-radius:6px; min-height:44px;
+    padding:8px 14px; cursor:pointer; text-align:left;
+  }
+  button:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+  button[aria-pressed="true"]{background:var(--gold); color:var(--bg); border-color:var(--gold); font-weight:700;}
+
+  /* Coach + verdict */
+  .say{
+    margin-top:16px; background:var(--panel); border-left:3px solid var(--gold); border-radius:0 8px 8px 0;
+    padding:12px 14px; font-size:15px; min-height:3em;
+  }
+  .say b{color:var(--gold);}
+  .verdict{
+    display:none; margin-top:14px; border-radius:8px; padding:16px 18px; border:1.5px solid var(--gold); background:var(--panel);
+  }
+  .verdict.show{display:block;}
+  .verdict .vstate{font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:700; color:var(--gold);}
+  .verdict h3{margin:4px 0 8px; font-size:18px; color:var(--txt);}
+  .verdict p{margin:0 0 10px; color:var(--dim); font-size:14.5px;}
+  .verdict p:last-child{margin:0;}
+  .verdict b{color:var(--txt);}
+  .changesif{font-family:var(--mono); font-size:12.5px; color:var(--mint); margin-top:8px;}
+  .nextlinks{margin-top:10px; font-size:14px;}
+  .nextlinks a{color:var(--mint); font-weight:600;}
+
+  /* Exhibits + ruleset */
+  .exhibits{margin-top:22px; border:1px solid var(--line); border-radius:8px; padding:12px 16px; background:var(--panel2); font-size:13.5px; color:var(--dim);}
+  .exhibits b{color:var(--txt);}
+  .exhibits a{color:var(--mint);}
+  details{margin-top:14px; background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:12px 16px;}
+  summary{cursor:pointer; font-family:var(--mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); font-weight:600;}
+  summary:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+  details .inner{margin-top:10px; font-size:13px; color:var(--dim);}
+  details ol{margin:4px 0; padding-left:20px;}
+  details li{margin:4px 0;}
+
+  footer{margin-top:30px; border-top:1px solid var(--line); padding-top:12px; color:var(--dim); font-size:11.5px; font-family:var(--mono);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">The Crosswalk · start here</div>
+  <h1>Do you need to code at all?</h1>
+  <p class="intro">Code is for one thing: making a machine do an <b>exact, repeatable</b> task without you present. A program is a rule — usually a very large stack of rules — that a machine follows exactly, every time, forever. That is its whole power, and its whole limit: <b>if you cannot write the rule down, code cannot follow it.</b> None of this is about talent. Research across 778 programming courses found no "programming brain" — the honest questions are about your <b>task</b>, not about you.</p>
+  <div class="exit">The most useful thing this page can tell you is that <b>you may not need code at all.</b> Most problems people bring to code are really list problems, calendar problems, or template problems. That is not a failure. The cheapest tool that works, wins.</div>
+
+  <h2>Four questions about your task</h2>
+
+  <div class="q" data-q="exact">
+    <div class="qtitle">1 · Could you write the rule down?</div>
+    <div class="qwhy">So exactly that a stranger could follow it without ever calling you to ask what you meant.</div>
+    <div class="btnrow">
+      <button data-opt="rule">yes — I could write it out</button>
+      <button data-opt="judgment">no — it needs my judgment each time</button>
+    </div>
+  </div>
+
+  <div class="q" data-q="repeat">
+    <div class="qtitle">2 · How often will this task happen?</div>
+    <div class="qwhy">Automation is an investment. It pays off in repeats.</div>
+    <div class="btnrow">
+      <button data-opt="many">again and again</button>
+      <button data-opt="once">once or twice, ever</button>
+    </div>
+  </div>
+
+  <div class="q" data-q="looked">
+    <div class="qtitle">3 · Has someone already built it?</div>
+    <div class="qwhy">A spreadsheet formula, a calendar rule, an off-the-shelf app. Most problems are old problems.</div>
+    <div class="btnrow">
+      <button data-opt="none">I have looked — nothing fits my rule</button>
+      <button data-opt="probably">probably — things like this exist</button>
+      <button data-opt="notlooked">honestly, I have not looked</button>
+    </div>
+  </div>
+
+  <div class="q" data-q="worth">
+    <div class="qtitle">4 · What does this task cost you now?</div>
+    <div class="qwhy">The price of the problem sets the budget for the solution.</div>
+    <div class="btnrow">
+      <button data-opt="minutes">minutes a week</button>
+      <button data-opt="hours">an hour or more a week</button>
+      <button data-opt="blocks">it blocks something important</button>
+    </div>
+  </div>
+
+  <div class="say" id="say" role="status" aria-live="polite">Answer the four questions above — any order. The verdict is computed by a small written ruleset (you can read it below), not by a model and not by a mood.</div>
+
+  <div class="verdict" id="verdict">
+    <div class="vstate" id="vstate"></div>
+    <h3 id="vtitle"></h3>
+    <div id="vbody"></div>
+    <div class="changesif" id="vchanges"></div>
+    <div class="nextlinks" id="vlinks"></div>
+    <button id="share" style="margin-top:12px; font-size:13px;">copy a link to this verdict</button>
+  </div>
+
+  <div class="exhibits">
+    <b>Want to feel why this site tests everything?</b> Two short exhibits:
+    <a href="Crosswalk-TheMachine.html">The Machine</a> (60 seconds — what a promise-keeping machine is) and
+    <a href="Crosswalk-WitnessGame.html">The Witness Game</a> (2 minutes — catch a confident AI's bug without reading code).
+    And every number on this site has a name behind it: <a href="Crosswalk-ReadingRoom.html">the Reading Room</a> credits them all.
+  </div>
+
+  <details>
+    <summary>The ruleset, in full (nothing else decides)</summary>
+    <div class="inner">
+      <p>Checked in this order — the first rule that applies wins:</p>
+      <ol>
+        <li>If the task <b>needs your judgment each time</b> → the rule is not written yet → <b>write the rule first</b>. Code cannot follow a rule that only lives in your head.</li>
+        <li>Else, if it happens <b>once or twice ever</b> → <b>do it by hand</b>. Building a tool for a one-off is paving a road to a place you will never revisit.</li>
+        <li>Else, if you <b>have not looked</b> for an existing tool → <b>look first</b>. The cheapest tool that works, wins.</li>
+        <li>Else, if an existing tool <b>probably fits</b> → <b>use the existing tool</b>.</li>
+        <li>Else (exact + repeating + nothing fits) → <b>new code</b> — and the next question is <em>who writes it</em>, which has three honest answers priced on the Three Doors page.</li>
+      </ol>
+      <p>Question 4 (cost) never changes the verdict; it adds the honesty line about payback time. Same answers, same verdict, every time — on your device, no account, no tracking.</p>
+    </div>
+  </details>
+
+  <footer>The Crosswalk · start here · deterministic: same answers, same verdict, every time · runs on your device · no account, no tracking</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  // The whole engine. Priority ruleset, pure function, mirrored in the readable list above.
+  function computeVerdict(a){
+    if (a.exact === "judgment") return "write-rule";
+    if (a.repeat === "once")    return "by-hand";
+    if (a.looked === "notlooked") return "look-first";
+    if (a.looked === "probably")  return "existing";
+    return "new-code";
+  }
+
+  var V = {
+    "write-rule": {
+      state: "NOT CODE — YET", title: "Write the rule first.",
+      body: "<p>Code is a rule a machine follows exactly. Right now, the rule for this task lives in your judgment — which means <b>no one can automate it, not you, not an AI, not a hired expert</b>, because there is nothing written to follow. The fix is not code. It is writing.</p><p>Take the task and write the steps so exactly that a stranger could do it without calling you. If you finish that page, you have what builders call a <b>spec</b>, and every door opens. If you find you cannot finish it, that is a real answer too: this task needs a person. Sometimes that judgment is exactly why the task is yours.</p>",
+      changes: "This verdict changes the day the rule is written down.",
+      links: ""
+    },
+    "by-hand": {
+      state: "CHEAPEST BY HAND", title: "Just do it by hand.",
+      body: "<p>Once or twice, ever? Doing it by hand is almost certainly cheaper than building anything. Automation is an investment that pays off in repeats — a tool used twice is a road paved to a place you will never revisit.</p><p>One honest exception: if the one-off is enormous (thousands of entries, say), it is really \"again and again\" wearing a disguise — answer question 2 with that in mind and see what changes.</p>",
+      changes: "This verdict changes if the task starts repeating — or if the one-off is huge.",
+      links: ""
+    },
+    "look-first": {
+      state: "STOP — LOOK FIRST", title: "Search before anyone builds anything.",
+      body: "<p>You have an exact, repeating task and you have not looked for an existing tool. Stop here — this is the most money-saving verdict on the page. Most problems are old problems, and someone has probably solved yours: search your task plus the words <b>app</b>, <b>template</b>, or <b>spreadsheet</b>.</p><p>Nobody hands out medals for building what you could have downloaded. Every hour not spent building is an hour the problem is already solved.</p>",
+      changes: "This verdict changes when the search comes up dry — come back and answer \"I have looked, nothing fits.\"",
+      links: ""
+    },
+    "existing": {
+      state: "USE WHAT EXISTS", title: "Use the existing tool.",
+      body: "<p>Good news — the cheapest real verdict there is. Your task is exact and it repeats, and things like it already exist: a spreadsheet formula, a calendar rule, an off-the-shelf app. Use one. This is not settling; it is winning. The point was never to own code — it was to make the task do itself.</p><p>Only outgrow the existing tool when it starts fighting your rule — when you spend more time working around it than it saves.</p>",
+      changes: "This verdict changes when the existing tool can no longer follow your exact rule.",
+      links: ""
+    },
+    "new-code": {
+      state: "NEW CODE — FOR REAL", title: "This is what code is for.",
+      body: "<p>An exact rule, a repeating task, and nothing on the shelf that fits: this is the one case where new code is the honest answer. Someone must write it.</p><p>Notice the question just changed shape. It is no longer \"do I need to code\" — it is <b>\"who writes it: me, an AI I direct, or someone I hire?\"</b> Those three routes cost genuinely different things, and the next page prices all three against your real hours, money, and deadline.</p>",
+      changes: "",
+      links: "→ <a href=\"Crosswalk-ThreeDoors.html\">The Three Doors: who writes it?</a> &nbsp;·&nbsp; then <a href=\"Crosswalk-Matrix.html\">the language map</a>, only if the answer is you."
+    }
+  };
+  var WORTH_MINUTES = "<p><b>One honest check before you commit:</b> this task only eats minutes a week. Hours-to-build against minutes-saved takes months to pay back. The math can still work — just do it on purpose, not on excitement.</p>";
+
+  var S = { exact:null, repeat:null, looked:null, worth:null };
+  var el = function(id){ return document.getElementById(id); };
+
+  function say(text){ el("say").innerHTML = text; }
+
+  function render(){
+    syncHash();
+    var missing = [];
+    if(!S.exact) missing.push("1"); if(!S.repeat) missing.push("2");
+    if(!S.looked) missing.push("3"); if(!S.worth) missing.push("4");
+    if (missing.length){
+      el("verdict").className = "verdict";
+      say(missing.length === 4
+        ? "Answer the four questions above — any order. The verdict is computed by a small written ruleset (you can read it below), not by a model and not by a mood."
+        : "Answered " + (4 - missing.length) + " of 4. Still open: question" + (missing.length > 1 ? "s " : " ") + missing.join(", ") + ". The verdict appears when all four are in — partial answers make dishonest verdicts.");
+      return null;
+    }
+    var v = computeVerdict(S), d = V[v];
+    el("vstate").textContent = d.state;
+    el("vtitle").textContent = d.title;
+    el("vbody").innerHTML = d.body + (v === "new-code" && S.worth === "minutes" ? WORTH_MINUTES : "");
+    el("vchanges").textContent = d.changes;
+    el("vlinks").innerHTML = d.links;
+    el("verdict").className = "verdict show";
+    say("Verdict: <b>" + d.state + "</b> — computed from your four answers by the written ruleset below, nothing else. Change any answer and watch it recompute.");
+    return v;
+  }
+
+  document.querySelectorAll(".q").forEach(function(qEl){
+    qEl.addEventListener("click", function(e){
+      var b = e.target.closest("button"); if (!b) return;
+      S[qEl.getAttribute("data-q")] = b.getAttribute("data-opt");
+      var bs = qEl.querySelectorAll("button");
+      for (var i = 0; i < bs.length; i++) bs[i].setAttribute("aria-pressed", bs[i] === b ? "true" : "false");
+      render();
+    });
+  });
+
+  // Shareable receipts: the verdict lives in the URL. Same link, same answers, same verdict —
+  // a mentor can send a student their exact scenario, deterministically reproducible.
+  var VALID = { exact:["rule","judgment"], repeat:["many","once"],
+                looked:["none","probably","notlooked"], worth:["minutes","hours","blocks"] };
+  function syncHash(){
+    var parts = [];
+    for (var q in VALID) if (S[q]) parts.push(q + "=" + S[q]);
+    history.replaceState(null, "", parts.length ? "#" + parts.join("&") : location.pathname + location.search);
+  }
+  function restoreHash(){
+    if (!location.hash) return;
+    location.hash.slice(1).split("&").forEach(function(pair){
+      var kv = pair.split("=");
+      if (VALID[kv[0]] && VALID[kv[0]].indexOf(kv[1]) >= 0){
+        S[kv[0]] = kv[1];
+        var qEl = document.querySelector('.q[data-q="' + kv[0] + '"]');
+        if (qEl){ var bs = qEl.querySelectorAll("button");
+          for (var i = 0; i < bs.length; i++) bs[i].setAttribute("aria-pressed", bs[i].getAttribute("data-opt") === kv[1] ? "true" : "false"); }
+      }
+    });
+    render();
+  }
+  document.getElementById("share").addEventListener("click", function(){
+    var btn = this;
+    navigator.clipboard.writeText(location.href).then(function(){
+      btn.textContent = "✓ link copied — same answers, same verdict, for whoever opens it";
+      setTimeout(function(){ btn.textContent = "copy a link to this verdict"; }, 2500);
+    }).catch(function(){
+      say("Copy this address from your browser bar to share the verdict: <b>" + location.href + "</b>");
+    });
+  });
+
+  // Fixture API — the router is a calibration fixture as well as a page.
+  // Automated harnesses (tests, agents) drive the same ruleset humans use:
+  //   ROUTER.answer("exact","rule") -> sets an answer (exact|repeat|looked|worth)
+  //   ROUTER.verdict()              -> "write-rule"|"by-hand"|"look-first"|"existing"|"new-code"|null (null = incomplete)
+  //   ROUTER.reset()                -> clears all answers
+  // Determinism guarantee: pure priority ruleset, no randomness, no model. Same answers, same verdict, always.
+  window.ROUTER = {
+    answer: function(q, opt){
+      if (q in S) {
+        S[q] = opt;
+        var qEl = document.querySelector('.q[data-q="' + q + '"]');
+        if (qEl) { var bs = qEl.querySelectorAll("button");
+          for (var i = 0; i < bs.length; i++) bs[i].setAttribute("aria-pressed", bs[i].getAttribute("data-opt") === opt ? "true" : "false"); }
+      }
+      return render();
+    },
+    verdict: function(){ return (S.exact && S.repeat && S.looked && S.worth) ? computeVerdict(S) : null; },
+    reset: function(){ S.exact = S.repeat = S.looked = S.worth = null;
+      document.querySelectorAll(".q button").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+      render(); return null; }
+  };
+
+  restoreHash();
+  window.addEventListener("hashchange", restoreHash);
+})();
+</script>
+</body>
+</html>
