@@ -3,7 +3,7 @@
 A free, honest front door for one hard, scary, expensive decision: **do you need to code — and
 if so, should you learn it, direct an AI, or hire a person?** Built on the **State Delta** method
 (a claim held against a witness). It is the human pole of a two-pole system; the agent pole is
-[The Stable](../The-Stable). The two share the method, not a codebase — separate repos on
+[The Stable](https://github.com/JakeTOpenSource/the-stable). The two share the method, not a codebase — separate repos on
 purpose, so the machine-training work can never quietly get booked as the human mission.
 
 Everyone else sells their own door — bootcamps sell "learn," agencies sell "hire," AI companies
@@ -24,7 +24,7 @@ Static pages in `public/`, no build step. The walkable ladder:
 ## Trust discipline (bracket every deploy)
 
 ```
-node crosswalk-gate.js                                 # BEFORE: the source is correct (206 checks)
+node crosswalk-gate.js                                 # BEFORE: check the repository pages and data
 # ...deploy public/ (see DEPLOY.md)...
 node verify-live-crosswalk.js https://<your-site>      # AFTER: the deploy actually carried it
 ```
